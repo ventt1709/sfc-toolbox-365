@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SFC Toolbox 365</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="css/taskpane.css" />
+</head>
+<body>
+  <header class="cab">
+    <div class="marca">
+      <div class="titulo">SFC Toolbox <span class="chip">365</span></div>
+      <div class="sub" id="cabSub">Sin sesión</div>
+    </div>
+    <button class="avatar" id="cabAvatar" title="Cuenta">?</button>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="diseno" class="on">Diseño</button>
+    <button data-tab="iconos">Íconos</button>
+    <button data-tab="simbolos">Símbolos</button>
+    <button data-tab="slides">Slides</button>
+    <button data-tab="revision">Revisión</button>
+  </nav>
+
+  <div id="aviso" class="aviso oculto"></div>
+
+  <!-- ============================== LOGIN ============================== -->
+  <section id="login" class="pag oculto">
+    <div class="card">
+      <h3>Inicia sesión</h3>
+      <p class="nota">Usa la misma cuenta del SFC Toolbox Unlocked.</p>
+      <label>Correo<input id="logEmail" type="email" autocomplete="username" /></label>
+      <label>Contraseña<input id="logClave" type="password" autocomplete="current-password" /></label>
+      <button class="prim" id="logEntrar">Entrar</button>
+      <div class="nota" id="logMsg"></div>
+    </div>
+  </section>
+
+  <!-- ============================== CUENTA ============================== -->
+  <section id="tab-cuenta" class="pag oculto">
+    <div class="card">
+      <h3>Cuenta</h3>
+      <div id="ctaInfo" class="nota"></div>
+      <div class="fila">
+        <button id="ctaRevisar">Revisar suscripción</button>
+        <button id="ctaSalir">Cerrar sesión</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Colores propios</h3>
+      <p class="nota">Opcional. Pega aquí un Colores.txt para usar tu propia paleta en vez de la de tu empresa. Déjalo vacío para usar la de la empresa.</p>
+      <textarea id="ctaColores" rows="8" spellcheck="false"></textarea>
+      <label>Color principal (íconos, números, tablas) <input id="ctaPrincipal" maxlength="7" placeholder="00285F" /></label>
+      <button id="ctaGuardarColores">Guardar</button>
+    </div>
+    <div class="card oculto" id="ctaAdmin">
+      <h3>Íconos de la empresa (admin)</h3>
+      <p class="nota">Elige los archivos indice.json y catNN.json de la biblioteca de íconos para subirlos a la biblioteca de tu empresa.</p>
+      <input type="file" id="ctaIconos" multiple accept=".json" />
+      <div class="nota" id="ctaIconosMsg"></div>
+    </div>
+    <div class="card nota" id="ctaVersion"></div>
+  </section>
+
+  <!-- ============================== DISEÑO ============================== -->
+  <section id="tab-diseno" class="pag">
+    <div class="card">
+      <h3>Alinear y ordenar</h3>
+      <div class="grilla" id="gridAlinear"></div>
+      <label class="check"><input type="checkbox" id="chkPrimera" /> Alinear respecto de la primera forma seleccionada</label>
+    </div>
+
+    <div class="card">
+      <h3>Posición</h3>
+      <div class="fila">
+        <button data-acc="pos_copiar">Copiar</button>
+        <button data-acc="pos_pegar">Pegar</button>
+        <button data-acc="pos_pegarsolo">Solo posición</button>
+        <button data-acc="pos_pegartam">Solo tamaño</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Colores</h3>
+      <div class="seg" id="segDestino">
+        <button data-dest="relleno" class="on">Relleno</button>
+        <button data-dest="linea">Línea</button>
+        <button data-dest="texto">Texto</button>
+      </div>
+      <div class="paleta" id="paleta"></div>
+      <div class="sub2">Transparencia</div>
+      <div class="fila chica" id="filaTransp">
+        <button data-tr="0">0%</button><button data-tr="0.25">25%</button><button data-tr="0.5">50%</button><button data-tr="0.75">75%</button><button data-tr="0.9">90%</button>
+      </div>
+      <div class="fila">
+        <button data-acc="fmt_copiar" title="Copia relleno, línea y letra de la forma seleccionada">Copiar formato</button>
+        <button data-acc="fmt_pegar">Pegar formato</button>
+      </div>
+      <div class="fila hex">
+        <label>Hex # <input id="txtHex" maxlength="7" placeholder="00285F" /></label>
+        <button id="btnHex">Aplicar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Elementos</h3>
+      <div class="fila">
+        <button data-acc="sello_DRAFT">DRAFT</button>
+        <button data-acc="sello_PRELIMINAR">Preliminar</button>
+        <button data-acc="sello_CONFIDENCIAL">Confidencial</button>
+        <button data-acc="sello_quitar">Quitar sello</button>
+      </div>
+      <div class="fila">
+        <button data-acc="comment">Comment box</button>
+        <button data-acc="callout">Callout</button>
+        <button data-acc="numero">Número ①</button>
+      </div>
+      <div class="fila">
+        <button data-acc="sem_rojo"><span class="pto" style="background:#CC0000"></span>Rojo</button>
+        <button data-acc="sem_amarillo"><span class="pto" style="background:#E9CD49"></span>Amarillo</button>
+        <button data-acc="sem_verde"><span class="pto" style="background:#507867"></span>Verde</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Tablas</h3>
+      <div class="fila">
+        <button data-acc="tabla_nueva">Tabla nueva (4×3)</button>
+        <button data-acc="tabla_formato">Dar formato</button>
+      </div>
+      <div class="fila">
+        <button data-acc="tabla_fila">+ Fila</button>
+        <button data-acc="tabla_col">+ Col.</button>
+        <button data-acc="tabla_qfila">− Fila</button>
+        <button data-acc="tabla_qcol">− Col.</button>
+      </div>
+      <button data-acc="tabla_total" class="ancho">Σ Fila de totales</button>
+    </div>
+  </section>
+
+  <!-- ============================== ÍCONOS ============================== -->
+  <section id="tab-iconos" class="pag oculto">
+    <div class="card">
+      <div class="fila">
+        <select id="icoCat"></select>
+      </div>
+      <div class="seg" id="segEstilo">
+        <button data-est="solido" class="on">Sólido</button>
+        <button data-est="contorno">Contorno</button>
+        <button data-est="solo">Solo dibujo</button>
+      </div>
+      <div class="nota" id="icoMsg"></div>
+      <div class="paleta chica" id="paletaIco"></div>
+      <div class="nota">Elige el color y haz clic en un ícono para insertarlo. Queda como gráfico SVG; si necesitas editarlo por partes: clic derecho &gt; Convertir en forma.</div>
+      <div class="icogrid" id="icoGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============================== SÍMBOLOS ============================== -->
+  <section id="tab-simbolos" class="pag oculto">
+    <div class="card">
+      <h3>Color</h3>
+      <div class="paleta chica" id="paletaSim"></div>
+      <div class="nota">El mismo color se usa en Íconos.</div>
+    </div>
+    <div class="card">
+      <h3>Bolas de Harvey</h3>
+      <div class="icogrid" id="simHarvey"></div>
+    </div>
+    <div class="card">
+      <h3>Símbolos en círculo</h3>
+      <div class="icogrid" id="simCirculo"></div>
+    </div>
+    <div class="card">
+      <h3>Símbolos</h3>
+      <div class="icogrid" id="simSolo"></div>
+    </div>
+  </section>
+
+  <!-- ============================== SLIDES ============================== -->
+  <section id="tab-slides" class="pag oculto">
+    <div class="card">
+      <div class="fila">
+        <select id="sldFuente" class="oculto"><option value="empresa">Biblioteca de mi empresa</option></select>
+        <select id="sldCat"></select>
+      </div>
+      <label class="check"><input type="checkbox" id="chkDisenoOrigen" /> Mantener el diseño original de la slide</label>
+      <div class="nota" id="sldMsg"></div>
+      <div class="sldgrid" id="sldGrid"></div>
+      <div id="sldAdmin" class="oculto">
+        <h3>Agregar a la biblioteca de la empresa</h3>
+        <label>Categoría <input id="sldNuevaCat" placeholder="Ej: Estructura" /></label>
+        <label>Nombre <input id="sldNuevoNombre" placeholder="Ej: Portada" /></label>
+        <button id="sldSubir">Agregar slide actual</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== REVISIÓN ============================== -->
+  <section id="tab-revision" class="pag oculto">
+    <div class="card">
+      <h3>Slide Scanner</h3>
+      <p class="nota">Revisa marcas DRAFT, comment boxes, figuras fuera de la slide, marcadores vacíos, slides sin título, títulos de distinto tamaño y letra muy chica.</p>
+      <button class="prim" id="revEscanear">Revisar presentación</button>
+      <div class="nota" id="revResumen"></div>
+      <ul class="hallazgos" id="revLista"></ul>
+    </div>
+    <div class="card">
+      <h3>Limpiar para enviar</h3>
+      <p class="nota">Quita de esta presentación los sellos DRAFT, comment boxes y guías de columnas. Guarda una copia antes si quieres conservarlos.</p>
+      <button id="revContar">Contar marcas</button>
+      <button id="revLimpiar">Quitar marcas</button>
+      <div class="nota" id="revLimpiarMsg"></div>
+    </div>
+  </section>
+
+  <script src="js/core.js"></script>
+  <script src="js/acciones.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/taskpane.js"></script>
+</body>
+</html>

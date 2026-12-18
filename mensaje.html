@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <style>
+    body { font: 14px "Segoe UI", sans-serif; margin: 0; padding: 18px; color: #1f2933; }
+    h1 { font-size: 15px; color: #00285f; margin: 0 0 8px; }
+    button { margin-top: 14px; font: inherit; background: #00285f; color: #fff; border: 0; border-radius: 6px; padding: 6px 16px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>SFC Toolbox</h1>
+  <div id="t"></div>
+  <button id="ok">Aceptar</button>
+  <script>
+    document.getElementById("t").textContent = new URLSearchParams(location.search).get("t") || "";
+    Office.onReady(() => {
+      document.getElementById("ok").onclick = () => Office.context.ui.messageParent("cerrar");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+/* Mapa de acciones: mismos ids que usa la cinta (commands.js) y el panel. */
+(function () {
+  "use strict";
+  const SFC = (window.SFC = window.SFC || {});
+  SFC.ACCIONES = {
+    alin_izq: () => SFC.alinear("izq", false),
+    alin_centro: () => SFC.alinear("centro", false),
+    alin_der: () => SFC.alinear("der", false),
+    alin_arriba: () => SFC.alinear("arriba", false),
+    alin_medio: () => SFC.alinear("medio", false),
+    alin_abajo: () => SFC.alinear("abajo", false),
+    prim_izq: () => SFC.alinear("izq", true),
+    prim_centro: () => SFC.alinear("centro", true),
+    prim_der: () => SFC.alinear("der", true),
+    prim_arriba: () => SFC.alinear("arriba", true),
+    prim_medio: () => SFC.alinear("medio", true),
+    prim_abajo: () => SFC.alinear("abajo", true),
+    dist_h: () => SFC.distribuir(true),
+    dist_v: () => SFC.distribuir(false),
+    juntar_h: () => SFC.juntar(true),
+    juntar_v: () => SFC.juntar(false),
+    igual_ancho: () => SFC.igualar("ancho"),
+    igual_alto: () => SFC.igualar("alto"),
+    igual_tamano: () => SFC.igualar("ambos"),
+    intercambiar: () => SFC.intercambiar(),
+    orden_frente: () => SFC.ordenar("frente"),
+    orden_adelante: () => SFC.ordenar("adelante"),
+    orden_atras: () => SFC.ordenar("atras"),
+    orden_fondo: () => SFC.ordenar("fondo"),
+    agrupar: () => SFC.agrupar(),
+    desagrupar: () => SFC.desagrupar(),
+    rotar: () => SFC.rotar(90),
+    pos_copiar: () => SFC.copiarPosicion(),
+    pos_pegar: () => SFC.pegarPosicion("ambos"),
+    pos_pegarsolo: () => SFC.pegarPosicion("posicion"),
+    pos_pegartam: () => SFC.pegarPosicion("tamano"),
+    fmt_copiar: () => SFC.copiarFormato(),
+    fmt_pegar: () => SFC.pegarFormato(),
+    sello_DRAFT: () => SFC.sello("DRAFT"),
+    sello_PRELIMINAR: () => SFC.sello("PRELIMINAR"),
+    sello_CONFIDENCIAL: () => SFC.sello("CONFIDENCIAL"),
+    sello_quitar: () => SFC.sello("quitar"),
+    comment: () => SFC.commentBox(),
+    callout: () => SFC.callout(),
+    numero: () => SFC.numero(),
+    sem_rojo: () => SFC.semaforo("rojo"),
+    sem_amarillo: () => SFC.semaforo("amarillo"),
+    sem_verde: () => SFC.semaforo("verde"),
+    tabla_nueva: () => SFC.tablaNueva(4, 3),
+    tabla_formato: () => SFC.formatearTabla(),
+    tabla_fila: () => SFC.tablaAgregar("fila"),
+    tabla_col: () => SFC.tablaAgregar("columna"),
+    tabla_qfila: () => SFC.tablaQuitarUltima("fila"),
+    tabla_qcol: () => SFC.tablaQuitarUltima("columna"),
+    tabla_total: () => SFC.tablaTotales(),
+  };
+  SFC.accion = function (id) {
+    const f = SFC.ACCIONES[id];
+    return f ? f() : Promise.resolve(false);
+  };
+})();
