@@ -99,40 +99,93 @@
   }
 
   // ---------------------------------------------------------------- íconos
-  let indiceIconos = null, estiloIcono = "solido";
-  const cacheCat = {};
+  let estiloIcono = "solido", indiceIconos = null, catsIconos = [], fuenteIconos = null;
+  const cacheCat = {}, cacheIndice = {};
   const leerJson = (buf) => JSON.parse(new TextDecoder().decode(buf));
+  const carpetaIconos = (fuente) => (fuente === "empresa" ? SFC.licencia().empresa : SFC.COMUN) + "/iconos/";
+
+  /** Al cambiar de cuenta: nada de la biblioteca anterior queda en pantalla ni en memoria. */
+  function olvidarBibliotecas() {
+    [cacheCat, cacheIndice].forEach((c) => Object.keys(c).forEach((k) => delete c[k]));
+    indiceIconos = fuenteIconos = indiceSlides = null;
+    catsIconos = [];
+    ["icoGrid", "icoCat", "icoRubro", "sldGrid", "sldCat"].forEach((id) => ($(id).innerHTML = ""));
+    colorSimbolo = null;
+  }
+
+  /** Con rubro: sus categorías primero y después las generales. Sin rubro: todas, con las generales primero. */
+  function ordenarPorRubro(cats, rubro) {
+    const general = (c) => !c.rubro || c.rubro === "general";
+    const propias = cats.filter((c) => !general(c) && c.rubro === rubro), generales = cats.filter(general);
+    return propias.length ? propias.concat(generales) : generales.concat(cats.filter((c) => !general(c)));
+  }
+
+  async function leerIndice(fuente) {
+    const ruta = carpetaIconos(fuente) + "indice.json";
+    return (cacheIndice[ruta] = cacheIndice[ruta] || leerJson(await SFC.bibDescargar(ruta)));
+  }
+
+  /** Abre la biblioteca que eligió el usuario; si no ha elegido, la de su empresa, y si no hay, la común. */
   async function cargarIconos() {
-    const msg = $("icoMsg");
+    const msg = $("icoMsg"), emp = SFC.licencia().empresa, sel = $("icoFuente");
+    sel.classList.toggle("oculto", !emp);
     if (!indiceIconos) {
-      msg.textContent = "Cargando íconos de tu empresa...";
-      try {
-        const emp = SFC.licencia().empresa;
-        indiceIconos = leerJson(await SFC.bibDescargar(emp + "/iconos/indice.json"));
-      } catch (e) {
-        msg.textContent = "Tu empresa todavía no tiene íconos en la biblioteca" + (SFC.licencia().admin ? ". Súbelos desde la pestaña Cuenta (botón de tu inicial arriba a la derecha)." : ".");
-        $("icoGrid").innerHTML = "";
+      msg.textContent = "Cargando íconos...";
+      const elegida = emp ? SFC.leer("icoFuente", null) : "comun";
+      let err = null;
+      for (const f of elegida ? [elegida] : ["empresa", "comun"]) {
+        try { indiceIconos = await leerIndice(f); fuenteIconos = f; break; } catch (e) { err = e; fuenteIconos = f; console.warn("iconos", f, e); }
+      }
+      sel.value = fuenteIconos;
+      if (!indiceIconos) {
+        $("icoGrid").innerHTML = $("icoCat").innerHTML = "";
+        $("icoRubro").classList.add("oculto");
+        msg.textContent = fuenteIconos === "empresa"
+          ? "Tu empresa todavía no tiene íconos en la biblioteca" + (SFC.licencia().admin ? ". Súbelos desde la pestaña Cuenta (botón de tu inicial arriba a la derecha)." : ".")
+          : "No se pudieron cargar los íconos: " + err.message;
         return;
       }
-      const sel = $("icoCat");
-      indiceIconos.forEach((c, i) => sel.appendChild(el("option", { value: i }, `${c.nombre} (${c.cantidad})`)));
-      sel.value = SFC.leer("icoCat", 0);
-      if (sel.selectedIndex < 0) sel.selectedIndex = 0;
-      sel.onchange = () => { SFC.guardar("icoCat", +sel.value); pintarIconos(); };
+      llenarRubros();
+      llenarCategorias(SFC.leer("icoCat_" + fuenteIconos, null));
     }
     msg.textContent = "";
-    pintarIconos();
+    await pintarIconos();
   }
+
+  function llenarRubros() {
+    const sel = $("icoRubro"), rubros = indiceIconos.filter((c) => c.rubro && c.rubro !== "general");
+    sel.innerHTML = "";
+    sel.classList.toggle("oculto", !rubros.length);
+    sel.appendChild(el("option", { value: "todos" }, "Todos los rubros"));
+    rubros.forEach((c) => sel.appendChild(el("option", { value: c.rubro }, "Rubro: " + c.nombre)));
+    sel.value = SFC.rubro();
+    if (sel.selectedIndex < 0) sel.selectedIndex = 0;
+  }
+
+  function llenarCategorias(archivo) {
+    const sel = $("icoCat");
+    catsIconos = ordenarPorRubro(indiceIconos, SFC.rubro());
+    sel.innerHTML = "";
+    catsIconos.forEach((c) => sel.appendChild(el("option", { value: c.archivo }, `${c.nombre} (${c.cantidad})`)));
+    sel.value = archivo;
+    if (sel.selectedIndex < 0) sel.selectedIndex = 0;
+  }
+
   async function pintarIconos() {
     if (!indiceIconos) return;
-    const c = indiceIconos[+$("icoCat").value || 0];
-    if (!cacheCat[c.archivo]) cacheCat[c.archivo] = leerJson(await SFC.bibDescargar(SFC.licencia().empresa + "/iconos/" + c.archivo));
+    const archivo = $("icoCat").value;
+    if (!archivo) return;
+    const ruta = carpetaIconos(fuenteIconos) + archivo;
+    try {
+      if (!cacheCat[ruta]) cacheCat[ruta] = leerJson(await SFC.bibDescargar(ruta));
+    } catch (e) { $("icoMsg").textContent = "No se pudo cargar la categoría: " + e.message; return; }
+    if (!indiceIconos || archivo !== $("icoCat").value || ruta !== carpetaIconos(fuenteIconos) + archivo) return;   // ya eligió otra
     paletaEleccion("paletaIco", pintarIconos);
     const g = $("icoGrid");
     g.innerHTML = "";
     const col = colorIns();
-    cacheCat[c.archivo].forEach((ic) => {
-      const b = el("button", { title: ic.n }, SFC.svgIcono(ic, estiloIcono, col));
+    cacheCat[ruta].forEach((ic) => {
+      const b = el("button", { title: ic.es || ic.n }, SFC.svgIcono(ic, estiloIcono, col));
       b.onclick = () => insertarIcono(ic);
       g.appendChild(b);
     });
@@ -147,9 +200,7 @@
         n++;
       }
       msg.textContent = n + " archivos subidos.";
-      indiceIconos = null;
-      Object.keys(cacheCat).forEach((k) => delete cacheCat[k]);
-      $("icoCat").innerHTML = "";
+      olvidarBibliotecas();
     } catch (e) { msg.textContent = "Error al subir: " + e.message; }
   }
   async function insertarIcono(ic) {
@@ -200,10 +251,16 @@
   }
 
   // ---------------------------------------------------------------- slides
+  /** Parte en la biblioteca que se usó la última vez; si no hay, en la de la empresa o en la común. */
+  function fuenteSlides() { $("sldFuente").value = SFC.leer("sldFuente", SFC.licencia().empresa ? "empresa" : "es"); }
+
   async function cargarSlides() {
-    const fuente = $("sldFuente").value;
     const cat = $("sldCat");
     const l = SFC.licencia();
+    const opEmpresa = $("sldFuente").querySelector("[value=empresa]");
+    opEmpresa.hidden = opEmpresa.disabled = !l.empresa;
+    if (!l.empresa && $("sldFuente").value === "empresa") $("sldFuente").value = "es";
+    const fuente = $("sldFuente").value;
     $("sldAdmin").classList.toggle("oculto", !(fuente === "empresa" && l.admin && SFC.has("1.8")));
     $("sldMsg").textContent = "Cargando...";
     cat.innerHTML = "";
@@ -212,12 +269,17 @@
         const items = await SFC.bibListar("slides");
         const cats = items.filter((x) => x.carpeta);
         if (items.some((x) => !x.carpeta && /\.pptx$/i.test(x.nombre))) cats.unshift({ nombre: "(General)", ruta: items[0].ruta.replace(/[^/]+$/, "") });
+        if (!cats.length && !l.admin && !SFC.leer("sldFuente", null)) { $("sldFuente").value = "es"; return cargarSlides(); }
         if (!cats.length) {
-          $("sldMsg").textContent = "Tu empresa todavía no tiene slides en la biblioteca" + (l.admin ? ". Agrega la primera con el botón de abajo." : ".");
+          $("sldMsg").textContent = "Tu empresa todavía no tiene slides en la biblioteca" + (l.admin ? ". Agrega la primera con el botón de abajo" : "") + ". Arriba puedes elegir las de SFC Toolbox.";
           $("sldGrid").innerHTML = "";
           return;
         }
         cats.forEach((c) => cat.appendChild(el("option", { value: c.carpeta ? c.ruta.split("/").slice(2).join("/") : "" }, c.nombre)));
+      } else {
+        if (!indiceSlides) indiceSlides = leerJson(await SFC.bibDescargar(SFC.COMUN + "/slides/indice.json")).slides;
+        if (fuente !== $("sldFuente").value) return;
+        [...new Set(indiceSlides.filter((x) => x.idioma === fuente).map((x) => x.categoria))].forEach((c) => cat.appendChild(el("option", { value: c }, c)));
       }
       cat.value = SFC.leer("sldCat_" + fuente, cat.options[0].value);
       if (cat.selectedIndex < 0) cat.selectedIndex = 0;
@@ -228,6 +290,7 @@
   }
 
   const urlsBlob = [];
+  let indiceSlides = null;
   async function pintarSlides() {
     const fuente = $("sldFuente").value, catVal = $("sldCat").value;
     SFC.guardar("sldCat_" + fuente, catVal);
@@ -243,6 +306,9 @@
         const base = x.nombre.replace(/\.pptx$/i, "");
         return { nombre: base, pptx: () => SFC.bibDescargar(x.ruta), mini: imgs[base] ? () => SFC.bibDescargar(imgs[base]) : null };
       });
+    } else {
+      const bajar = (r) => () => SFC.bibDescargar(SFC.COMUN + "/slides/" + r);
+      lista = (indiceSlides || []).filter((x) => x.idioma === fuente && x.categoria === catVal).map((x) => ({ nombre: x.nombre, pptx: bajar(x.pptx), mini: bajar(x.img) }));
     }
     $("sldMsg").textContent = lista.length ? "Clic en una slide para insertarla después de la slide actual." : "No hay slides en esta categoría.";
     for (const s of lista) {
@@ -363,7 +429,7 @@
     };
     $("logEntrar").onclick = entrar;
     $("logClave").onkeydown = (e) => { if (e.key === "Enter") entrar(); };
-    $("ctaSalir").onclick = () => { SFC.logout(); colorSimbolo = null; pintarCabecera(); pintarPaleta(); pintarSemaforos(); mostrarLogin(); };
+    $("ctaSalir").onclick = () => { SFC.logout(); olvidarBibliotecas(); pintarCabecera(); pintarPaleta(); pintarSemaforos(); mostrarLogin(); };
     $("ctaRevisar").onclick = async () => { await SFC.revisarLicencia(); pintarCabecera(); pintarCuenta(); pintarPaleta(); pintarSemaforos(); };
     $("ctaGuardarColores").onclick = () => {
       SFC.guardar("coloresPropios", $("ctaColores").value.trim());
@@ -372,7 +438,13 @@
       pintarPaleta(); colorSimbolo = null; SFC.guardar("colorInsertar", null);
       SFC.mensaje("Colores guardados.", "ok");
     };
-    $("sldFuente").onchange = cargarSlides;
+    $("sldFuente").onchange = () => { SFC.guardar("sldFuente", $("sldFuente").value); cargarSlides(); };
+    $("icoFuente").onchange = () => { SFC.guardar("icoFuente", $("icoFuente").value); indiceIconos = null; cargarIconos(); };
+    $("icoCat").onchange = () => { SFC.guardar("icoCat_" + fuenteIconos, $("icoCat").value); pintarIconos(); };
+    $("icoRubro").onchange = () => {
+      SFC.elegirRubro($("icoRubro").value).catch((e) => SFC.mensaje("El rubro cambió solo en este equipo: " + e.message, "info"));
+      llenarCategorias(null); $("icoCat").onchange();
+    };
     $("sldCat").onchange = () => pintarSlides().catch((e) => ($("sldMsg").textContent = e.message));
     $("sldSubir").onclick = subirSlide;
     $("ctaIconos").onchange = (e) => subirIconos([...e.target.files]);
@@ -386,13 +458,14 @@
     const err = await SFC.login($("logEmail").value.trim(), $("logClave").value);
     $("logMsg").textContent = err || "";
     pintarCabecera();
-    if (!err) { $("logClave").value = ""; colorSimbolo = null; pintarPaleta(); pintarSemaforos(); SFC.latido(); mostrarTab("diseno"); }
+    if (!err) { $("logClave").value = ""; olvidarBibliotecas(); fuenteSlides(); pintarPaleta(); pintarSemaforos(); SFC.latido(); mostrarTab("diseno"); }
   }
 
   // ---------------------------------------------------------------- inicio
   Office.onReady(async () => {
     pintarDiseno();
     conectar();
+    fuenteSlides();
     pintarCabecera();
     const tab = new URLSearchParams(location.search).get("tab") || "diseno";
     if (SFC.sesion()) {

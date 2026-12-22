@@ -646,7 +646,8 @@
   SFC.svgIcono = function (ic, estilo, color) {
     const c = SFC.hex(color || SFC.colorPrincipal());
     const [cx, cy, rx, ry] = ic.f || [50, 50, 50, 50];
-    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ic.w} ${ic.h}" width="${ic.w}" height="${ic.h}">`;
+    const w = ic.w || 100, h = ic.h || 100;
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">`;
     if (estilo === "solido") s += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c}"/>`;
     if (estilo === "contorno" && ic.a) s += `<path d="${ic.a}" fill="${c}" fill-rule="evenodd"/>`;
     if (ic.g) s += `<path d="${ic.g}" fill="${estilo === "solido" ? "#FFFFFF" : c}" fill-rule="evenodd"/>`;

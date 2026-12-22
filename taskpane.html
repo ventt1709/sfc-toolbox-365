@@ -144,7 +144,11 @@
   <section id="tab-iconos" class="pag oculto">
     <div class="card">
       <div class="fila">
-        <select id="icoCat"></select>
+        <select id="icoFuente" aria-label="Biblioteca de íconos"><option value="comun">Íconos SFC Toolbox</option><option value="empresa">Íconos de mi empresa</option></select>
+        <select id="icoRubro" aria-label="Rubro" title="Los íconos de tu rubro aparecen primero"></select>
+      </div>
+      <div class="fila">
+        <select id="icoCat" aria-label="Categoría"></select>
       </div>
       <div class="seg" id="segEstilo">
         <button data-est="solido" class="on">Sólido</button>
@@ -183,7 +187,7 @@
   <section id="tab-slides" class="pag oculto">
     <div class="card">
       <div class="fila">
-        <select id="sldFuente" class="oculto"><option value="empresa">Biblioteca de mi empresa</option></select>
+        <select id="sldFuente" aria-label="Biblioteca de slides"><option value="es">SFC Toolbox, español</option><option value="en">SFC Toolbox, inglés</option><option value="empresa">Biblioteca de mi empresa</option></select>
         <select id="sldCat"></select>
       </div>
       <label class="check"><input type="checkbox" id="chkDisenoOrigen" /> Mantener el diseño original de la slide</label>

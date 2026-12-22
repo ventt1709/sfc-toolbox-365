@@ -29,8 +29,8 @@ A = [("izq","Izquierda"),("centro","Centro"),("der","Derecha"),("arriba","Arriba
 grupos = [
  grupo("Panel", "Panel", "panel", [
    boton("Panel", "Panel", "Abre el panel del SFC Toolbox (colores, alinear, elementos, tablas).", "panel", accion_pane(None)),
-   boton("Iconos", "Íconos", "Biblioteca de íconos.", "iconos", accion_pane("iconos")),
-   boton("Slides", "Slides", "Biblioteca de slides de tu empresa y estándar.", "slides", accion_pane("slides")),
+   boton("Iconos", "Íconos", "Íconos de SFC Toolbox por rubro y los de tu empresa.", "iconos", accion_pane("iconos")),
+   boton("Slides", "Slides", "Slides de SFC Toolbox y de tu empresa.", "slides", accion_pane("slides")),
  ]),
  grupo("Alinear", "Alinear", "alin_izq",
    [boton("alin_"+a, l, f"Alinear: {l.lower()}. Con una sola forma, respecto de la slide.", "alin_"+a, accion_fn("alin_"+a)) for a, l in A] + [
