@@ -52,7 +52,7 @@
       <h3>Colores propios</h3>
       <p class="nota">Opcional. Pega aquí un Colores.txt para usar tu propia paleta en vez de la de tu empresa. Déjalo vacío para usar la de la empresa.</p>
       <textarea id="ctaColores" rows="8" spellcheck="false"></textarea>
-      <label>Color principal (íconos, números, tablas) <input id="ctaPrincipal" maxlength="7" placeholder="00285F" /></label>
+      <label>Color principal (íconos, números, tablas) <input id="ctaPrincipal" maxlength="7" placeholder="0A2540" /></label>
       <button id="ctaGuardarColores">Guardar</button>
     </div>
     <div class="card oculto" id="ctaAdmin">
@@ -99,7 +99,7 @@
         <button data-acc="fmt_pegar">Pegar formato</button>
       </div>
       <div class="fila hex">
-        <label>Hex # <input id="txtHex" maxlength="7" placeholder="00285F" /></label>
+        <label>Hex # <input id="txtHex" maxlength="7" placeholder="0A2540" /></label>
         <button id="btnHex">Aplicar</button>
       </div>
     </div>
@@ -118,9 +118,9 @@
         <button data-acc="numero">Número ①</button>
       </div>
       <div class="fila">
-        <button data-acc="sem_rojo"><span class="pto" style="background:#CC0000"></span>Rojo</button>
-        <button data-acc="sem_amarillo"><span class="pto" style="background:#E9CD49"></span>Amarillo</button>
-        <button data-acc="sem_verde"><span class="pto" style="background:#507867"></span>Verde</button>
+        <button data-acc="sem_rojo"><span class="pto" data-fijo="rojo"></span>Rojo</button>
+        <button data-acc="sem_amarillo"><span class="pto" data-fijo="amarillo"></span>Amarillo</button>
+        <button data-acc="sem_verde"><span class="pto" data-fijo="verde"></span>Verde</button>
       </div>
     </div>
 

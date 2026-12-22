@@ -58,29 +58,6 @@
   }
 
   // ---------------------------------------------------------------- diseño
-  const ICO = {
-    alin_izq: '<path d="M3 2v20" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="14" height="5" rx="1"/><rect x="5" y="14" width="9" height="5" rx="1"/>',
-    alin_centro: '<path d="M12 2v20" stroke="currentColor" stroke-width="2"/><rect x="4" y="5" width="16" height="5" rx="1"/><rect x="7" y="14" width="10" height="5" rx="1"/>',
-    alin_der: '<path d="M21 2v20" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="14" height="5" rx="1"/><rect x="10" y="14" width="9" height="5" rx="1"/>',
-    alin_arriba: '<path d="M2 3h20" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="5" height="14" rx="1"/><rect x="14" y="5" width="5" height="9" rx="1"/>',
-    alin_medio: '<path d="M2 12h20" stroke="currentColor" stroke-width="2"/><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="7" width="5" height="10" rx="1"/>',
-    alin_abajo: '<path d="M2 21h20" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="5" height="14" rx="1"/><rect x="14" y="10" width="5" height="9" rx="1"/>',
-    dist_h: '<path d="M2 3v18M22 3v18" stroke="currentColor" stroke-width="2"/><rect x="9" y="6" width="6" height="12" rx="1"/>',
-    dist_v: '<path d="M3 2h18M3 22h18" stroke="currentColor" stroke-width="2"/><rect x="6" y="9" width="12" height="6" rx="1"/>',
-    juntar_h: '<rect x="3" y="7" width="9" height="10" rx="1"/><rect x="12" y="7" width="9" height="10" rx="1" opacity=".55"/>',
-    juntar_v: '<rect x="7" y="3" width="10" height="9" rx="1"/><rect x="7" y="12" width="10" height="9" rx="1" opacity=".55"/>',
-    igual_ancho: '<rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1" opacity=".55"/>',
-    igual_alto: '<rect x="4" y="3" width="6" height="18" rx="1"/><rect x="14" y="3" width="6" height="18" rx="1" opacity=".55"/>',
-    igual_tamano: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1" opacity=".55"/>',
-    intercambiar: '<path d="M4 8h14l-4-4M20 16H6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-    orden_frente: '<rect x="3" y="3" width="11" height="11" rx="1" opacity=".45"/><rect x="9" y="9" width="12" height="12" rx="1"/>',
-    orden_adelante: '<rect x="3" y="3" width="11" height="11" rx="1" opacity=".45"/><rect x="9" y="9" width="12" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>',
-    orden_atras: '<rect x="9" y="9" width="12" height="12" rx="1" opacity=".45"/><rect x="3" y="3" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>',
-    orden_fondo: '<rect x="9" y="9" width="12" height="12" rx="1" opacity=".45"/><rect x="3" y="3" width="11" height="11" rx="1"/>',
-    agrupar: '<rect x="2" y="2" width="20" height="20" rx="2" fill="none" stroke="currentColor" stroke-dasharray="3 2"/><rect x="5" y="5" width="7" height="7" rx="1"/><rect x="12" y="12" width="7" height="7" rx="1" opacity=".55"/>',
-    desagrupar: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1" opacity=".55"/>',
-    rotar: '<path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-  };
   const TIPS = {
     alin_izq: "Alinear a la izquierda", alin_centro: "Alinear al centro", alin_der: "Alinear a la derecha",
     alin_arriba: "Alinear arriba", alin_medio: "Alinear al medio", alin_abajo: "Alinear abajo",
@@ -94,13 +71,17 @@
   function pintarDiseno() {
     const g = $("gridAlinear");
     g.innerHTML = "";
-    for (const id of Object.keys(ICO)) {
-      const b = el("button", { title: TIPS[id], "data-acc": id }, `<svg viewBox="0 0 24 24" fill="currentColor" style="color:#00285f">${ICO[id]}</svg>`);
+    for (const id of Object.keys(TIPS)) {
+      const b = el("button", { title: TIPS[id], "data-acc": id }, `<img src="assets/${id}-80.png" alt="">`);
       g.appendChild(b);
     }
     $("chkPrimera").checked = !!SFC.leer("alinearPrimera", false);
     $("chkPrimera").onchange = (e) => SFC.guardar("alinearPrimera", e.target.checked);
-    pintarPaleta();
+    pintarPaleta(); pintarSemaforos();
+  }
+
+  function pintarSemaforos() {
+    document.querySelectorAll("[data-fijo]").forEach((p) => (p.style.background = "#" + SFC.fijo(p.dataset.fijo)));
   }
 
   let destino = "relleno";
@@ -377,17 +358,17 @@
     document.querySelectorAll("#filaTransp button").forEach((b) => (b.onclick = () => SFC.licenciaActiva() ? SFC.transparencia(+b.dataset.tr) : mostrarLogin()));
     $("btnHex").onclick = () => {
       const h = $("txtHex").value.replace("#", "").trim();
-      if (!/^[0-9a-f]{6}$/i.test(h)) return SFC.mensaje("Escribe un color de 6 dígitos, por ejemplo 00285F.", "info");
+      if (!/^[0-9a-f]{6}$/i.test(h)) return SFC.mensaje("Escribe un color de 6 dígitos, por ejemplo 0A2540.", "info");
       SFC.aplicarColor(destino, h.toUpperCase());
     };
     $("logEntrar").onclick = entrar;
     $("logClave").onkeydown = (e) => { if (e.key === "Enter") entrar(); };
-    $("ctaSalir").onclick = () => { SFC.logout(); pintarCabecera(); pintarPaleta(); mostrarLogin(); };
-    $("ctaRevisar").onclick = async () => { await SFC.revisarLicencia(); pintarCabecera(); pintarCuenta(); pintarPaleta(); };
+    $("ctaSalir").onclick = () => { SFC.logout(); colorSimbolo = null; pintarCabecera(); pintarPaleta(); pintarSemaforos(); mostrarLogin(); };
+    $("ctaRevisar").onclick = async () => { await SFC.revisarLicencia(); pintarCabecera(); pintarCuenta(); pintarPaleta(); pintarSemaforos(); };
     $("ctaGuardarColores").onclick = () => {
       SFC.guardar("coloresPropios", $("ctaColores").value.trim());
       const p = $("ctaPrincipal").value.replace("#", "").trim().toUpperCase();
-      if (/^[0-9A-F]{6}$/.test(p)) SFC.guardar("colorPrincipal", p);
+      SFC.guardar("colorPrincipal", /^[0-9A-F]{6}$/.test(p) && p !== SFC.principalDeFabrica() ? p : null);
       pintarPaleta(); colorSimbolo = null; SFC.guardar("colorInsertar", null);
       SFC.mensaje("Colores guardados.", "ok");
     };
@@ -405,7 +386,7 @@
     const err = await SFC.login($("logEmail").value.trim(), $("logClave").value);
     $("logMsg").textContent = err || "";
     pintarCabecera();
-    if (!err) { $("logClave").value = ""; pintarPaleta(); SFC.latido(); mostrarTab("diseno"); }
+    if (!err) { $("logClave").value = ""; colorSimbolo = null; pintarPaleta(); pintarSemaforos(); SFC.latido(); mostrarTab("diseno"); }
   }
 
   // ---------------------------------------------------------------- inicio
@@ -417,7 +398,7 @@
     if (SFC.sesion()) {
       mostrarTab(SFC.licenciaActiva() ? tab : "cuenta");
       await SFC.revisarLicencia();      // en segundo plano: renueva token, licencia y paleta
-      pintarCabecera(); pintarPaleta();
+      pintarCabecera(); pintarPaleta(); pintarSemaforos();
       if (!SFC.licenciaActiva()) mostrarLogin(); else if (tabActual !== tab) mostrarTab(tab);
       SFC.latido();
       setInterval(SFC.latido, 5 * 60 * 1000);

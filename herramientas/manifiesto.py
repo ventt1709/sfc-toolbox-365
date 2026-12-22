@@ -2,7 +2,7 @@
 import sys
 from xml.sax.saxutils import escape
 BASE = sys.argv[1].rstrip("/"); OUT = sys.argv[2]
-VERSION = "0.1.0.0"
+VERSION = "0.2.0.0"
 ID = "6f2b8c4e-5a1d-4e7b-9c3f-2d8e7a1b5c90"
 imgs, urls, short, long_ = {}, {}, {}, {}
 def img(k):

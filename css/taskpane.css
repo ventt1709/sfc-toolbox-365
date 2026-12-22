@@ -1,11 +1,11 @@
 :root {
-  --azul: #00285f;
-  --azul2: #0053c6;
+  --azul: #0a2540;
+  --azul2: #14609e;
   --borde: #e1e4ea;
   --fondo: #f5f6f8;
   --texto: #1f2933;
   --gris: #6b7280;
-  --rojo: #cc0000;
+  --rojo: #d92d3a;
 }
 * { box-sizing: border-box; }
 body {
@@ -36,7 +36,7 @@ button { font: inherit; border: 1px solid var(--borde); background: #fff; border
 button:hover { background: #eef2f8; border-color: #c9d2e0; }
 button:active { background: #dfe6f1; }
 button.prim { background: var(--azul); color: #fff; border-color: var(--azul); }
-button.prim:hover { background: #0b3a7a; }
+button.prim:hover { background: #24486f; }
 button.ancho { width: 100%; }
 .fila { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
 .fila > button, .fila > select { flex: 1 1 auto; }
@@ -53,7 +53,7 @@ label.check input { width: auto; }
 
 .grilla { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .grilla button { padding: 4px 0; display: flex; align-items: center; justify-content: center; height: 30px; }
-.grilla svg { width: 18px; height: 18px; }
+.grilla svg, .grilla img { width: 18px; height: 18px; }
 
 .seg { display: flex; background: var(--fondo); border-radius: 6px; padding: 2px; margin-bottom: 8px; }
 .seg button { flex: 1; border: 0; background: none; }
@@ -82,6 +82,6 @@ label.check input { width: auto; }
 .hallazgos li:hover { background: #eef2f8; }
 .hallazgos b { color: var(--azul); margin-right: 4px; }
 
-.aviso { margin: 8px 8px 0; padding: 7px 9px; border-radius: 6px; font-size: 12px; background: #e8f0fe; color: #0b3a7a; }
+.aviso { margin: 8px 8px 0; padding: 7px 9px; border-radius: 6px; font-size: 12px; background: #e8f0fe; color: #24486f; }
 .aviso.error { background: #fde8e8; color: #8a1111; }
 .aviso.ok { background: #e7f5ee; color: #11603a; }

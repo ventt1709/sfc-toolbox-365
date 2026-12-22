@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   const SFC = (window.SFC = window.SFC || {});
-  SFC.VERSION = "0.1.0";
+  SFC.VERSION = "0.2.0";
 
   // ---------------------------------------------------------------- utilidades
   class Aviso extends Error {}
@@ -56,18 +56,29 @@
   };
 
   // ---------------------------------------------------------------- paleta
+  /** Paleta de fábrica, propia de SFC Toolbox. Si la empresa de la licencia tiene la suya, esa llega con la licencia. */
   SFC.PALETA_BASE = [
     "# Colores del SFC Toolbox",
     "[Paleta]",
-    "Col1 = CC0000, 990000, 000000, FFFFFF, none",
-    "Col2 = D6D6D6, B4B4B4, 858585, 5C5C5C, 333333",
-    "Col3 = DCE5EA, A3BCD3, 7891AA, 46647B, 2D475A",
-    "Col4 = EED6E5, D9ABC6, BA749F, 973B74, 640A40",
-    "Col5 = FAEEC3, F2DE8A, E9CD49, C6AA3D, AB8933",
-    "Col6 = DCE2D6, BBCABA, 83AC9A, 507867, 104C3E",
-    "Col7 = D5E6FF, 97C2FF, 2F86FF, 0053C6, 00285F",
-    "Col8 = DEE3EB, BEC8D7, 9EADC3, 5F789B, 2F3C4D",
+    "Col1 = D92D3A, A31D28, 000000, FFFFFF, none",
+    "Col2 = E4E9EE, BFC8D2, 8C98A6, 5B6775, 2E3744",
+    "Col3 = DCE7F2, A9C3DE, 6E98C2, 3F6FA3, 24486F",
+    "Col4 = FBE1ED, F2A8CB, E0609F, C73B82, 7A1F50",
+    "Col5 = FFF0CC, FFD980, F7B731, D08F10, 8C5E06",
+    "Col6 = D3F0E6, 95DAC2, 2F9A7A, 1B705A, 0F4C3D",
+    "Col7 = DDF2FF, 8FD3FF, 2E9BE6, 14609E, 0A2540",
+    "Col8 = E6E1F7, BFB3EA, 8B78D2, 5F4BB0, 3B2C78",
+    "[Defecto]",
+    "Principal = 0A2540",
   ].join("\n");
+
+  /** Colores fijos de las herramientas. Las empresas con colores de siempre los conservan. */
+  const FIJOS = { rojo: "D92D3A", amarillo: "F7B731", verde: "2F9A7A", gris: "BFC8D2", nota: "FFF0CC", borde: "BFC8D2" };
+  const FIJOS_EMPRESA = {
+    TECK: { rojo: "CC0000", amarillo: "E9CD49", verde: "507867", gris: "B4B4B4", nota: "FAEEC3", borde: "B4B4B4", principal: "00285F" },
+  };
+  const fijosEmpresa = () => FIJOS_EMPRESA[String((SFC.leer("licencia", null) || {}).empresa || "").toUpperCase()] || null;
+  SFC.fijo = (nombre) => (fijosEmpresa() || FIJOS)[nombre];
 
   /** Lee un texto tipo Colores.txt. Devuelve {columnas, filas, colores[] (fila por fila)}. */
   SFC.leerPaleta = function (texto) {
@@ -91,13 +102,33 @@
 
   /** Orden: colores propios > paleta de la empresa > paleta base. */
   SFC.paleta = function () {
-    return SFC.leerPaleta(SFC.leer("coloresPropios", "") || SFC.leer("coloresEmpresa", "") || SFC.PALETA_BASE);
+    return SFC.leerPaleta(textoPaleta());
   };
 
-  /** Color principal para íconos, números y tablas. */
-  SFC.colorPrincipal = function () {
-    return SFC.leer("colorPrincipal", "00285F");
+  const textoPaleta = () => SFC.leer("coloresPropios", "") || SFC.leer("coloresEmpresa", "") || SFC.PALETA_BASE;
+
+  /** Color principal según la empresa: [Defecto] Principal o CuadroRelleno, o el tono base (4º) de la primera columna con color. */
+  SFC.principalDeFabrica = function () {
+    const f = fijosEmpresa();
+    if (f) return f.principal;
+    const t = textoPaleta();
+    for (const clave of ["Principal", "CuadroRelleno"]) {
+      const m = new RegExp("^[ \\t]*" + clave + "[ \\t]*=[ \\t]*#?([0-9a-f]{6})\\b", "im").exec(t);
+      if (m) return m[1].toUpperCase();
+    }
+    const p = SFC.leerPaleta(t);
+    for (let c = 1; c < p.columnas; c++) {
+      const h = p.colores[Math.min(3, p.filas - 1) * p.columnas + c];
+      if (!/^[0-9A-F]{6}$/.test(h)) continue;
+      const v = [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16)), mx = Math.max(...v);
+      if (mx && (mx - Math.min(...v)) / mx >= 0.35) return h;      // sin contar los grises
+    }
+    return FIJOS_PRINCIPAL;
   };
+  const FIJOS_PRINCIPAL = "0A2540";
+
+  /** Color principal para íconos, números y tablas: el que eligió el usuario o el de su empresa. */
+  SFC.colorPrincipal = () => SFC.leer("colorPrincipal", null) || SFC.principalDeFabrica();
 
   SFC.esNinguno = (hex) => !hex || String(hex).toUpperCase() === "NONE";
   SFC.hex = (h) => "#" + String(h).replace("#", "").toUpperCase();
@@ -351,7 +382,7 @@
     return res;
   }
 
-  /** destino: "relleno", "linea" o "texto". hex: "CC0000" o "NONE". */
+  /** destino: "relleno", "linea" o "texto". hex: "D92D3A" o "NONE". */
   SFC.aplicarColor = (destino, hex) => SFC.run(async (ctx) => {
     const ninguno = SFC.esNinguno(hex), col = ninguno ? null : SFC.hex(hex);
     if (destino === "texto") {
@@ -475,17 +506,17 @@
     }
     if (!texto || texto === "quitar") throw new Aviso("La slide no tiene sello.");
     const t = await SFC.tamanoSlide(ctx);
-    const w = 95.1, h = 18.3;
-    const { s } = await nuevaForma(ctx, "Rectangle", t.w - 37.9 - w, 14, w, h, "SgDraft");
+    const teck = !!fijosEmpresa(), w = teck ? 95.1 : 100, h = teck ? 18.3 : 20;
+    const { s } = await nuevaForma(ctx, "Rectangle", t.w - (teck ? 37.9 : 36) - w, 14, w, h, "SgDraft");
     s.fill.setSolidColor("#FFFFFF");
-    s.lineFormat.color = "#CC0000"; s.lineFormat.weight = 1;
-    textoForma(s, texto, { tam: 10, negrita: true, color: "#CC0000", alinear: "Center", margen: 1 });
+    s.lineFormat.color = SFC.hex(SFC.fijo("rojo")); s.lineFormat.weight = 1;
+    textoForma(s, texto, { tam: 10, negrita: true, color: SFC.hex(SFC.fijo("rojo")), alinear: "Center", margen: 1 });
     await ctx.sync();
   });
 
   SFC.commentBox = () => SFC.run(async (ctx) => {
     const { s } = await nuevaForma(ctx, "WedgeRoundRectCallout", 442.4, 134, 114.3, 26.25, "SgComment");
-    s.fill.setSolidColor("#FAEEC3");
+    s.fill.setSolidColor(SFC.hex(SFC.fijo("nota")));
     s.lineFormat.color = "#000000"; s.lineFormat.weight = 0.75;
     textoForma(s, "SF: ", { fuente: "Arial", tam: 10.5, negrita: true, margen: 2.83 });
     s.load("id");
@@ -498,8 +529,8 @@
     const w = 86.9, h = 45.5;
     const { s } = await nuevaForma(ctx, "WedgeRectCallout", (t.w - w) / 2, (t.h - h) / 2, w, h, "SgCallout");
     s.fill.setSolidColor("#FFFFFF");
-    s.lineFormat.color = "#CC0000"; s.lineFormat.weight = 1.5;
-    textoForma(s, "Callout note goes here.", { tam: 12, color: "#CC0000", margen: 5.68 });
+    s.lineFormat.color = SFC.hex(SFC.fijo("rojo")); s.lineFormat.weight = 1.5;
+    textoForma(s, "Callout note goes here.", { tam: 12, color: SFC.hex(SFC.fijo("rojo")), margen: 5.68 });
     s.load("id");
     await ctx.sync();
     await seleccionar(ctx, [s.id]);
@@ -518,12 +549,11 @@
     return { x: (t.w - w) / 2, y: (t.h - h) / 2 };
   }
 
-  SFC.SEMAFOROS = { rojo: "CC0000", amarillo: "E9CD49", verde: "507867", gris: "B4B4B4" };
 
   SFC.semaforo = (color) => SFC.run(async (ctx) => {
     const lado = 16, p = await lugar(ctx, lado, lado);
     const { s } = await nuevaForma(ctx, "Ellipse", p.x, p.y, lado, lado, "SgSemaforo");
-    s.fill.setSolidColor(SFC.hex(SFC.SEMAFOROS[color] || color));
+    s.fill.setSolidColor(SFC.hex(SFC.fijo(color) || color));
     s.lineFormat.visible = false;
     s.load("id");
     await ctx.sync();
@@ -663,7 +693,7 @@
         else { cel.fill.clear(); cel.font.color = "#000000"; cel.font.bold = false; }
         cel.font.size = 12;
         cel.borders.top.transparency = 1; cel.borders.left.transparency = 1; cel.borders.right.transparency = 1;
-        cel.borders.bottom.color = "#B4B4B4"; cel.borders.bottom.weight = 0.75; cel.borders.bottom.transparency = 0;
+        cel.borders.bottom.color = SFC.hex(SFC.fijo("borde")); cel.borders.bottom.weight = 0.75; cel.borders.bottom.transparency = 0;
       }
     await ctx.sync();
   }
