@@ -342,7 +342,7 @@
   });
 
   SFC.commentBox = () => SFC.run(async (ctx) => {
-    const { s } = await nuevaForma(ctx, "WedgeRoundRectCallout", 442.4, 134, 114.3, 26.25, "SgComment");
+    const { s } = await nuevaForma(ctx, "WedgeRRectCallout", 442.4, 134, 114.3, 26.25, "SgComment");
     s.fill.setSolidColor(SFC.hex(SFC.fijo("nota")));
     s.lineFormat.color = "#000000"; s.lineFormat.weight = 0.75;
     textoForma(s, "SF: ", { fuente: "Arial", tam: 10.5, negrita: true, margen: 2.83 });
@@ -444,9 +444,10 @@
       const tx = sl.shapes.addTextBox("Header", { left: x, top: ARRIBA, width: w, height: alto });
       tx.name = "SgHeaderTexto_" + i;
       textoForma(tx, "Header", { tam: 16, negrita: true, margen: 2.8 });
-      const ln = sl.shapes.addLine("Straight", { left: x, top: ARRIBA + alto + 2, width: w, height: 0 });
+      // Un rectángulo fino: addLine no respeta un alto de 0 y la línea sale inclinada
+      const ln = sl.shapes.addGeometricShape("Rectangle", { left: x, top: ARRIBA + alto + 2, width: w, height: 1.5 });
       ln.name = "SgHeaderLinea_" + i;
-      ln.lineFormat.color = SFC.hex(SFC.colorPrincipal()); ln.lineFormat.weight = 1.5;
+      ln.fill.setSolidColor(SFC.hex(SFC.colorPrincipal())); ln.lineFormat.visible = false;
       formas.push(tx, ln);
     }
     await juntarYSeleccionar(ctx, sl, formas, "SgHeader");
@@ -637,6 +638,7 @@
     shp.load("id");
     await ctx.sync();
     await formatearTabla(ctx, shp.getTable());
+    await seleccionar(ctx, [shp.id]);
   });
 
   SFC.formatearTabla = () => SFC.run(async (ctx) => { await formatearTabla(ctx, await tablaSeleccionada(ctx)); });
@@ -646,6 +648,7 @@
     t.load("rowCount,columnCount");
     await ctx.sync();
     const col = SFC.hex(SFC.colorPrincipal());
+    t.styleSettings.style = "NoStyleNoGrid";        // sin esto, las celdas sin relleno muestran las bandas del estilo de PowerPoint
     for (let r = 0; r < t.rowCount; r++)
       for (let c = 0; c < t.columnCount; c++) {
         const cel = t.getCellOrNullObject(r, c);

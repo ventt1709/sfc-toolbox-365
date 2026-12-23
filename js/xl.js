@@ -216,7 +216,9 @@
   }
   X.ESTILOS = ["Normal"].concat(Object.keys(definiciones()));
   const MARCA_ESTILOS = "Input: Fact";
-  const buscarEstilo = (col, n) => col.items.find((s) => s.name.toLowerCase() === n.toLowerCase());
+  /** Excel entrega los estilos propios sin espacios en el nombre ("Heading1"). */
+  const mismoEstilo = (a, b) => String(a).replace(/\s/g, "").toLowerCase() === String(b).replace(/\s/g, "").toLowerCase();
+  const buscarEstilo = (col, n) => col.items.find((s) => mismoEstilo(s.name, n));
 
   X.aplicarEstilos = () => SFC.run(async (ctx) => {
     const col = ctx.workbook.styles, defs = definiciones();
@@ -261,7 +263,7 @@
   const ciclo = (lista) => () => SFC.run(async (ctx) => {
     const c = ctx.workbook.getActiveCell(); c.load("style");
     await ctx.sync();
-    const i = lista.findIndex((x) => x.toLowerCase() === String(c.style).toLowerCase());
+    const i = lista.findIndex((x) => mismoEstilo(x, c.style));
     await ponerEstilo(ctx, lista[(i + 1) % lista.length]);
   }, UNIR);
   X.ciclarTitulos = ciclo(["Heading 1", "Heading 2", "Heading 3", "Normal"]);
@@ -485,6 +487,25 @@
     SFC.mensaje("Encabezado listo." + (corrido.length ? " El contenido se movió " + corrido.join(" y ") + "." : ""), "ok");
   });
 
+  /**
+   * Agrega una hoja en blanco. En Windows, el SFC Toolbox instalado le pone su encabezado a cada hoja nueva, un momento después de crearla:
+   * se espera y se borra, porque esta hoja la arma el complemento.
+   */
+  X.agregarHoja = async function (ctx, nombre) {
+    const ws = ctx.workbook.worksheets.add(nombre);
+    await ctx.sync();
+    if (Office.context.platform !== Office.PlatformType.PC) return ws;
+    await new Promise((r) => setTimeout(r, 250));
+    const n = ws.names.getItemOrNullObject("TbxLastChanged");
+    await ctx.sync();
+    if (n.isNullObject) return ws;
+    n.delete();
+    const todo = ws.getRange();
+    todo.clear("All"); todo.format.useStandardHeight = true; todo.format.useStandardWidth = true;
+    await ctx.sync();
+    return ws;
+  };
+
   /** Hoja Index con vínculos a cada hoja visible. Al actualizarla conserva el título, las descripciones y los tipos. */
   X.indice = () => SFC.run(async (ctx) => {
     const wb = ctx.workbook, hs = wb.worksheets, color = P(), F0 = 13;
@@ -502,11 +523,12 @@
       titulo = t.values[0][0] || titulo; resumen = r.values[0][0] || resumen;
       for (const f of tab.values) { if (f[0] === "") break; info["h" + f[0]] = [f[1], f[2]]; }
       const todo = idx.getRange();
-      todo.rowHidden = false; todo.columnHidden = false;
+      // Excel no deja mostrar u ocultar las filas de la hoja entera de una vez
+      idx.getRange("2:1048576").rowHidden = false; idx.getRange("B:XFD").columnHidden = false;
       todo.dataValidation.clear(); todo.conditionalFormats.clearAll();
       todo.unmerge(); todo.clear("All");
       todo.format.useStandardHeight = true; todo.format.useStandardWidth = true;
-    } else idx = hs.add(INDICE);
+    } else idx = await X.agregarHoja(ctx, INDICE);
     idx.position = 0;
     await ctx.sync();
 

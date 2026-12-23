@@ -97,7 +97,7 @@
     const usados = hs.items.map((h) => h.name.toLowerCase());
     let n = nombre.slice(0, 31), k = 2;
     while (usados.includes(n.toLowerCase())) { const s = " " + k++; n = nombre.slice(0, 31 - s.length) + s; }
-    const ws = hs.add(n);
+    const ws = await X.agregarHoja(ctx, n);
     ws.showGridlines = false;
     return ws;
   }
@@ -326,7 +326,7 @@
     ws.getRange(`B${a}:B${z}`).numberFormat = fmt; ws.getRange(`D${a}:N${z}`).numberFormat = fmt;
     await ctx.sync();
 
-    const ch = ws.charts.add("ColumnStacked", ws.getRange(`F1:L${z}`), "Columns");
+    const ch = ws.charts.add("ColumnStacked", ws.getRange(`F1:M${z}`), "Columns");
     ch.setPosition("P2", F.letra(Math.min(16 + Math.max(7, Math.ceil(n * 0.9)), 60)) + "20");
     ch.legend.visible = false;
     if (titulo) ch.title.text = titulo; else ch.title.visible = false;
@@ -334,15 +334,22 @@
     await ctx.sync();
     const cols = [null, P(), P(), SFC.hex(SFC.fijo("verde")), SFC.hex(SFC.fijo("verde")), SFC.hex(SFC.fijo("rojo")), SFC.hex(SFC.fijo("rojo"))], cat = ws.getRange(`A${a}:A${z}`);
     ch.series.items.forEach((s, i) => {
-      s.setXAxisValues(cat); s.gapWidth = 40;
+      s.setXAxisValues(cat);
+      if (i > 6) return;
+      s.gapWidth = 40;
       if (cols[i]) s.format.fill.setSolidColor(cols[i]); else s.format.fill.clear();
     });
-    // Línea invisible a la altura de cada barra, solo para poner los valores encima
-    const et = ch.series.add("Etiquetas");
-    et.setValues(ws.getRange(`M${a}:M${z}`)); et.setXAxisValues(cat);
-    et.chartType = "Line";
     await ctx.sync();
-    et.format.line.lineStyle = "None"; et.markerStyle = "None"; et.hasDataLabels = true; et.dataLabels.position = "Top";
+    // La última serie pasa a línea invisible a la altura de cada barra, solo para poner los valores encima.
+    // Al cambiar de tipo Excel la vuelve a crear: hay que pedirla de nuevo.
+    ch.series.getItemAt(7).chartType = "Line";
+    await ctx.sync();
+    ch.series.load("items/name,items/chartType");
+    await ctx.sync();
+    const et = ch.series.items.find((s) => s.chartType === "Line") || ch.series.items[7];
+    et.format.line.lineStyle = "None"; et.markerStyle = "None"; et.hasDataLabels = true;
+    await ctx.sync();
+    et.dataLabels.position = "Top";
     await ctx.sync();
     const textos = ws.getRange(`N${a}:N${z}`).load("text");
     await ctx.sync();
