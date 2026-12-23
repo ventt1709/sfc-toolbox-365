@@ -326,7 +326,7 @@
     for (const f of files) {
       msg.textContent = "Leyendo " + f.name + "...";
       try { deArchivos.push(...(await SFC.leerSlidesDeArchivo(f)).map((x) => Object.assign(x, { archivo: f }))); }
-      catch (e) { malos.push(f.name + (e instanceof SFC.Aviso ? "" : " (" + e.message + ")")); }
+      catch (e) { malos.push(f.name + " (" + String(e.message).replace(/\.$/, "") + ")"); }
     }
     msg.textContent = `${deArchivos.length} slides en ${files.length - malos.length} archivo(s).` + (malos.length ? " No se pudo leer: " + malos.join(", ") + "." : "");
     pintarArchivos();

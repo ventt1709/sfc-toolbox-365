@@ -207,6 +207,7 @@
 
   /** Abre un zip (pptx) sin leerlo entero: sirve con archivos grandes. Devuelve {nombres, leer(nombre) -> texto o null}. */
   SFC.abrirZip = async function (blob) {
+    if (typeof DecompressionStream === "undefined") throw new Aviso("Buscar en tus archivos: hace falta macOS 13.3 o posterior, o un Office más nuevo.");
     const parte = async (a, b) => new Uint8Array(await blob.slice(a, b).arrayBuffer());
     const vista = (u) => new DataView(u.buffer, u.byteOffset, u.byteLength);
     const dec = new TextDecoder(), dir = {};
