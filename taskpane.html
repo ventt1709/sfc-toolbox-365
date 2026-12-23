@@ -28,40 +28,16 @@
 
   <!-- ============================== LOGIN ============================== -->
   <section id="login" class="pag oculto">
-    <div class="card">
-      <h3>Inicia sesión</h3>
-      <p class="nota">Usa la misma cuenta del SFC Toolbox Unlocked.</p>
-      <label>Correo<input id="logEmail" type="email" autocomplete="username" /></label>
-      <label>Contraseña<input id="logClave" type="password" autocomplete="current-password" /></label>
-      <button class="prim" id="logEntrar">Entrar</button>
-      <div class="nota" id="logMsg"></div>
-    </div>
   </section>
 
   <!-- ============================== CUENTA ============================== -->
   <section id="tab-cuenta" class="pag oculto">
-    <div class="card">
-      <h3>Cuenta</h3>
-      <div id="ctaInfo" class="nota"></div>
-      <div class="fila">
-        <button id="ctaRevisar">Revisar suscripción</button>
-        <button id="ctaSalir">Cerrar sesión</button>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Colores propios</h3>
-      <p class="nota">Opcional. Pega aquí un Colores.txt para usar tu propia paleta en vez de la de tu empresa. Déjalo vacío para usar la de la empresa.</p>
-      <textarea id="ctaColores" rows="8" spellcheck="false"></textarea>
-      <label>Color principal (íconos, números, tablas) <input id="ctaPrincipal" maxlength="7" placeholder="0A2540" /></label>
-      <button id="ctaGuardarColores">Guardar</button>
-    </div>
     <div class="card oculto" id="ctaAdmin">
       <h3>Íconos de la empresa (admin)</h3>
       <p class="nota">Elige los archivos indice.json y catNN.json de la biblioteca de íconos para subirlos a la biblioteca de tu empresa.</p>
       <input type="file" id="ctaIconos" multiple accept=".json" />
       <div class="nota" id="ctaIconosMsg"></div>
     </div>
-    <div class="card nota" id="ctaVersion"></div>
   </section>
 
   <!-- ============================== DISEÑO ============================== -->
@@ -99,13 +75,21 @@
         <button data-acc="fmt_pegar">Pegar formato</button>
       </div>
       <div class="fila hex">
-        <label>Hex # <input id="txtHex" maxlength="7" placeholder="0A2540" /></label>
+        <label>Hex # <input id="txtHex" maxlength="7" placeholder="06313D" /></label>
         <button id="btnHex">Aplicar</button>
       </div>
     </div>
 
     <div class="card">
       <h3>Elementos</h3>
+      <div class="fila">
+        <button data-acc="cuadro">Cuadro</button>
+        <button data-acc="cuadror">Redondeado</button>
+        <button data-acc="lista">Lista</button>
+        <button data-acc="nota">Nota al pie</button>
+      </div>
+      <div class="fila"><span class="rot">Headers</span><button data-acc="header1">1 col.</button><button data-acc="header2">2 col.</button><button data-acc="header3">3 col.</button></div>
+      <div class="fila"><span class="rot">Proceso</span><button data-acc="chevron3">3 etapas</button><button data-acc="chevron4">4</button><button data-acc="chevron5">5</button></div>
       <div class="fila">
         <button data-acc="sello_DRAFT">DRAFT</button>
         <button data-acc="sello_PRELIMINAR">Preliminar</button>
@@ -200,6 +184,20 @@
         <button id="sldSubir">Agregar slide actual</button>
       </div>
     </div>
+    <div class="card">
+      <h3>Buscar en tus archivos</h3>
+      <p class="nota">Elige una o varias presentaciones (.pptx) de tu equipo y busca por palabra. Haz clic en una slide para insertarla. Los archivos no se suben a ninguna parte.</p>
+      <input type="file" id="arcAbrir" multiple accept=".pptx,.potx" aria-label="Elegir presentaciones" />
+      <label class="check"><input type="checkbox" id="chkArcDiseno" /> Mantener el diseño original de la slide</label>
+      <input id="arcTexto" class="oculto campo" type="search" placeholder="Buscar en las slides" aria-label="Buscar en las slides" />
+      <div class="nota" id="arcMsg" role="status"></div>
+      <ul class="hallazgos" id="arcLista"></ul>
+    </div>
+    <div class="card">
+      <h3>Imágenes de tu equipo</h3>
+      <p class="nota">Elige una o varias imágenes (PNG o JPG) para insertarlas en la slide actual.</p>
+      <input type="file" id="imgAbrir" multiple accept="image/png,image/jpeg,image/gif" aria-label="Elegir imágenes" />
+    </div>
   </section>
 
   <!-- ============================== REVISIÓN ============================== -->
@@ -220,9 +218,11 @@
     </div>
   </section>
 
+  <script src="js/base.js"></script>
   <script src="js/core.js"></script>
   <script src="js/acciones.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/panel.js"></script>
   <script src="js/taskpane.js"></script>
 </body>
 </html>

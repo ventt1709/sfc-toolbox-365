@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SFC Toolbox 365 para Excel</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="css/taskpane.css" />
+</head>
+<body>
+  <header class="cab">
+    <div class="marca">
+      <div class="titulo"><img src="assets/logo-64.png" alt=""> SFC Toolbox <span class="chip">365</span></div>
+      <div class="sub" id="cabSub">Sin sesión</div>
+    </div>
+    <button class="avatar" id="cabAvatar" title="Cuenta">?</button>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="formato" class="on">Formato</button>
+    <button data-tab="datos">Datos</button>
+    <button data-tab="hojas">Hojas</button>
+    <button data-tab="revision">Revisión</button>
+    <button data-tab="graficos">Gráficos</button>
+  </nav>
+
+  <div id="aviso" class="aviso oculto" role="status"></div>
+  <section id="login" class="pag oculto"></section>
+  <section id="tab-cuenta" class="pag oculto"></section>
+
+  <!-- ============================== FORMATO ============================== -->
+  <section id="tab-formato" class="pag">
+    <div class="card">
+      <h3>Colores</h3>
+      <div class="seg" id="segDestino">
+        <button data-dest="relleno" class="on">Relleno</button>
+        <button data-dest="letra">Letra</button>
+        <button data-dest="borde">Borde</button>
+      </div>
+      <div id="paleta" class="paleta"></div>
+      <div class="fila"><button data-acc="x_tipo" title="Azul: datos. Negro: fórmulas. Verde: otras hojas. Rojo: otros archivos.">Color por tipo de celda</button></div>
+    </div>
+    <div class="card">
+      <h3>Números</h3>
+      <div class="fila" id="formatos"></div>
+      <div class="fila"><button data-acc="x_decmenos">Menos decimales</button><button data-acc="x_decmas">Más decimales</button></div>
+      <div class="fila"><button data-acc="x_escala0">Unidades</button><button data-acc="x_escala1">Miles</button><button data-acc="x_escala2">Millones</button><button data-acc="x_escala3">Miles de mill.</button></div>
+      <label class="check"><input type="checkbox" id="chkSufijo" /> Mostrar K, M o B junto al número</label>
+      <p class="nota">La escala cambia solo cómo se ve el número, no su valor.</p>
+    </div>
+    <div class="card">
+      <h3>Estilos</h3>
+      <div class="fila"><select id="selEstilo" aria-label="Estilo"></select><button id="btnEstilo">Aplicar</button></div>
+      <div class="fila"><button data-acc="x_cargar" title="Agrega los estilos SFC a este libro">Cargar estilos</button><button data-acc="x_titulos">Ciclar títulos</button><button data-acc="x_estilos">Ciclar inputs</button></div>
+      <div class="fila"><button data-acc="x_seccion">Título de sección</button><button data-acc="x_centrar">Centrar en selección</button><button data-acc="x_sinformato">Quitar formato</button></div>
+    </div>
+    <div class="card">
+      <h3>Bordes</h3>
+      <div class="fila"><button data-acc="x_borde_inferior">Inferior</button><button data-acc="x_borde_grueso">Inferior grueso</button><button data-acc="x_borde_superior">Superior</button></div>
+      <div class="fila"><button data-acc="x_borde_todos">Todos</button><button data-acc="x_borde_contorno">Contorno</button><button data-acc="x_borde_ninguno">Quitar</button></div>
+    </div>
+    <div class="card">
+      <h3>Celda de control</h3>
+      <p class="nota">La celda se marca en rojo cuando no cumple lo que elijas.</p>
+      <div class="fila">
+        <select id="selControl" aria-label="Condición">
+          <option value="TRUE">Es VERDADERO</option><option value="FALSE">Es FALSO</option><option value="ZERO">Es cero</option>
+          <option value="POS">Es positiva</option><option value="NEG">Es negativa</option><option value="CUSTOM">Es igual a...</option>
+        </select>
+        <button id="btnControl">Aplicar</button>
+      </div>
+      <input id="txtControl" class="campo oculto" placeholder="Número o texto aceptado" aria-label="Valor aceptado" />
+    </div>
+  </section>
+
+  <!-- ============================== DATOS ============================== -->
+  <section id="tab-datos" class="pag oculto">
+    <div class="card">
+      <h3>Fórmulas de la selección</h3>
+      <div class="fila"><input id="txtIferror" class="corto" value="0" aria-label="Valor si hay error" /><button id="btnIferror">Envolver con IFERROR</button></div>
+      <div class="fila"><input id="txtRound" class="corto" type="number" value="0" aria-label="Decimales" /><button id="btnRound">Redondear con ROUND</button></div>
+      <div class="fila"><button data-acc="x_refs" title="Como F4, en todas las celdas seleccionadas">Cambiar los $ de las referencias</button></div>
+      <div class="fila"><button data-acc="x_valores">Convertir a valores</button></div>
+    </div>
+    <div class="card">
+      <h3>Textos de la selección</h3>
+      <div class="fila"><button data-acc="x_txtnum">Texto a número</button><button data-acc="x_espacios">Quitar espacios de más</button></div>
+      <div class="fila"><button data-acc="x_may">MAYÚSCULAS</button><button data-acc="x_min">minúsculas</button><button data-acc="x_nombre">Nombre Propio</button></div>
+    </div>
+  </section>
+
+  <!-- ============================== HOJAS ============================== -->
+  <section id="tab-hojas" class="pag oculto">
+    <div class="card">
+      <h3>Preparar el libro</h3>
+      <div class="fila"><button data-acc="x_listo" title="Quita la cuadrícula y deja cada hoja en A1">Dejar listo para enviar</button></div>
+      <div class="fila"><button data-acc="x_encabezado">Encabezado</button><button data-acc="x_indice">Índice de hojas</button><button data-acc="x_cuadricula">Cuadrícula</button></div>
+    </div>
+    <div class="card">
+      <h3>Hojas</h3>
+      <input id="hojTexto" class="campo" type="search" placeholder="Buscar hoja" aria-label="Buscar hoja" />
+      <ul class="hallazgos hojas" id="hojLista"></ul>
+      <div id="hojEditar" class="oculto">
+        <div class="fila"><input id="hojNombre" maxlength="31" aria-label="Nombre de la hoja" /><button id="hojRenombrar">Renombrar</button></div>
+        <div class="fila"><button data-hoja="subir">Mover antes</button><button data-hoja="bajar">Mover después</button><button data-hoja="ocultar" id="hojOcultar">Ocultar</button></div>
+        <div class="nota">Color de la pestaña</div>
+        <div id="hojPaleta" class="paleta"></div>
+      </div>
+      <div class="fila"><button id="hojMostrar">Mostrar todas</button><button id="hojOrdenar">Ordenar A-Z</button></div>
+    </div>
+  </section>
+
+  <!-- ============================== REVISIÓN ============================== -->
+  <section id="tab-revision" class="pag oculto">
+    <div class="card">
+      <h3>Revisión del modelo</h3>
+      <p class="nota">Recorre todas las hojas y arma un informe con errores, vínculos a otros archivos, fórmulas distintas a sus vecinas, números escritos en fórmulas y más.</p>
+      <div class="fila"><button class="prim" data-acc="x_informe">Revisar el libro</button><button data-acc="x_mapa" title="Hoja nueva donde cada fórmula distinta tiene un color">Mapa de fórmulas</button></div>
+    </div>
+    <div class="card">
+      <h3>Buscar y seleccionar</h3>
+      <p class="nota">Busca en la selección. Con una sola celda seleccionada, busca en toda la hoja.</p>
+      <div class="fila"><button data-busca="err">Errores</button><button data-busca="inc">Fórmulas distintas</button><button data-busca="ref">#REF!</button></div>
+      <div class="fila"><button data-busca="hard">Números en fórmulas</button><button data-busca="num">Números a mano</button></div>
+      <ul class="hallazgos" id="busLista"></ul>
+    </div>
+    <div class="card">
+      <h3>Rastrear la celda activa</h3>
+      <div class="fila"><button id="btnPrec">De qué depende</button><button id="btnDep">Quién la usa</button><button id="btnVolver" disabled>Volver</button></div>
+      <ul class="hallazgos" id="rasLista"></ul>
+    </div>
+  </section>
+
+  <!-- ============================== GRÁFICOS ============================== -->
+  <section id="tab-graficos" class="pag oculto">
+    <div class="card">
+      <h3>Gráficos</h3>
+      <p class="nota">Se aplica al gráfico seleccionado o, si no hay ninguno, a todos los de la hoja.</p>
+      <div class="fila"><button data-acc="x_graf">Dar formato</button><button data-acc="x_grafcolor">Solo colores</button></div>
+    </div>
+    <div class="card">
+      <h3>Waterfall</h3>
+      <p class="nota">Selecciona dos columnas, etiquetas y valores. Una tercera columna con T marca los totales. Sin ella, son totales la primera fila y las que dicen Total o Subtotal.</p>
+      <div class="fila"><button data-acc="x_waterfall">Crear waterfall</button></div>
+    </div>
+    <div class="card">
+      <h3>Copiar como imagen</h3>
+      <p class="nota">Del gráfico o del rango seleccionado, para pegar en PowerPoint o en un correo.</p>
+      <div class="fila"><button id="btnImagen">Crear imagen</button></div>
+      <div id="imgSalida" class="oculto">
+        <img id="imgVista" alt="Imagen de la selección" class="vista" />
+        <p class="nota" id="imgMsg"></p>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/base.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/xl-formulas.js"></script>
+  <script src="js/xl.js"></script>
+  <script src="js/xl-revision.js"></script>
+  <script src="js/xl-acciones.js"></script>
+  <script src="js/panel.js"></script>
+  <script src="js/xl-panel.js"></script>
+</body>
+</html>

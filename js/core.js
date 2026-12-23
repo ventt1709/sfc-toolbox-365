@@ -1,142 +1,9 @@
-/* SFC Toolbox 365 - funciones compartidas por el panel y los botones de la cinta.
-   Todo lo que toca la presentación usa la API de JavaScript de PowerPoint (Office.js). */
+/* SFC Toolbox 365 - herramientas de PowerPoint, compartidas por el panel y los botones de la cinta (Office.js). */
 (function () {
   "use strict";
-  const SFC = (window.SFC = window.SFC || {});
-  SFC.VERSION = "0.2.0";
-
-  // ---------------------------------------------------------------- utilidades
-  class Aviso extends Error {}
-  SFC.Aviso = Aviso;
-
-  SFC.has = function (v) {
-    try { return Office.context.requirements.isSetSupported("PowerPointApi", v); } catch (e) { return false; }
-  };
-
-  SFC.guardar = (k, v) => { try { localStorage.setItem("sfc." + k, JSON.stringify(v)); } catch (e) {} };
-  SFC.leer = (k, def) => {
-    try { const s = localStorage.getItem("sfc." + k); return s == null ? def : JSON.parse(s); } catch (e) { return def; }
-  };
-
-  SFC.onMensaje = null;          // el panel la reemplaza para mostrar avisos; la cinta abre un diálogo
-  SFC.mensaje = function (texto, tipo) {
-    if (SFC.onMensaje) SFC.onMensaje(texto, tipo || "info");
-    else console.log("[SFC]", texto);
-  };
-
-  /** Ejecuta una acción sobre la presentación con manejo de errores y licencia. */
-  SFC.run = async function (fn, opciones) {
-    opciones = opciones || {};
-    if (!opciones.sinLicencia && !SFC.licenciaActiva()) {
-      SFC.mensaje("Inicia sesión en el panel SFC Toolbox para usar esta función.", "error");
-      return false;
-    }
-    try {
-      await PowerPoint.run(fn);
-      return true;
-    } catch (e) {
-      if (e instanceof Aviso) SFC.mensaje(e.message, "info");
-      else {
-        console.error(e);
-        let m = e && e.message ? e.message : String(e);
-        if (e && e.code === "ApiNotFound") m = "Tu versión de PowerPoint no tiene esta función todavía.";
-        SFC.mensaje("No se pudo completar la acción: " + m, "error");
-      }
-      return false;
-    }
-  };
-
-  // ---------------------------------------------------------------- licencia (estado guardado por auth.js)
-  SFC.licenciaActiva = function () {
-    const lic = SFC.leer("licencia", null);
-    if (!lic || !lic.activaHasta || !lic.ultimaRevision) return false;
-    const ahora = Date.now();
-    return new Date(lic.activaHasta).getTime() > ahora &&
-      ahora - new Date(lic.ultimaRevision).getTime() <= 7 * 86400000;   // 7 días sin conexión
-  };
-
-  // ---------------------------------------------------------------- paleta
-  /** Paleta de fábrica, propia de SFC Toolbox. Si la empresa de la licencia tiene la suya, esa llega con la licencia. */
-  SFC.PALETA_BASE = [
-    "# Colores del SFC Toolbox",
-    "[Paleta]",
-    "Col1 = D92D3A, A31D28, 000000, FFFFFF, none",
-    "Col2 = E4E9EE, BFC8D2, 8C98A6, 5B6775, 2E3744",
-    "Col3 = DCE7F2, A9C3DE, 6E98C2, 3F6FA3, 24486F",
-    "Col4 = FBE1ED, F2A8CB, E0609F, C73B82, 7A1F50",
-    "Col5 = FFF0CC, FFD980, F7B731, D08F10, 8C5E06",
-    "Col6 = D3F0E6, 95DAC2, 2F9A7A, 1B705A, 0F4C3D",
-    "Col7 = DDF2FF, 8FD3FF, 2E9BE6, 14609E, 0A2540",
-    "Col8 = E6E1F7, BFB3EA, 8B78D2, 5F4BB0, 3B2C78",
-    "[Defecto]",
-    "Principal = 0A2540",
-  ].join("\n");
-
-  /** Colores fijos de las herramientas. Las empresas con colores de siempre los conservan. */
-  const FIJOS = { rojo: "D92D3A", amarillo: "F7B731", verde: "2F9A7A", gris: "BFC8D2", nota: "FFF0CC", borde: "BFC8D2" };
-  const FIJOS_EMPRESA = {
-    TECK: { rojo: "CC0000", amarillo: "E9CD49", verde: "507867", gris: "B4B4B4", nota: "FAEEC3", borde: "B4B4B4", principal: "00285F" },
-  };
-  const fijosEmpresa = () => FIJOS_EMPRESA[String((SFC.leer("licencia", null) || {}).empresa || "").toUpperCase()] || null;
-  SFC.fijo = (nombre) => (fijosEmpresa() || FIJOS)[nombre];
-
-  /** Lee un texto tipo Colores.txt. Devuelve {columnas, filas, colores[] (fila por fila)}. */
-  SFC.leerPaleta = function (texto) {
-    const cols = [];
-    let enPaleta = false;
-    for (const raw of String(texto || "").split("\n")) {
-      const l = raw.trim();
-      if (!l || l.startsWith("#")) continue;
-      if (l.startsWith("[")) { enPaleta = l.toLowerCase() === "[paleta]"; continue; }
-      if (!enPaleta) continue;
-      const eq = l.indexOf("=");
-      if (eq < 0) continue;
-      cols.push(l.slice(eq + 1).split(",").map((s) => s.trim().toUpperCase()));
-    }
-    if (!cols.length) return SFC.leerPaleta(SFC.PALETA_BASE);
-    const filas = Math.max(...cols.map((c) => c.length));
-    const colores = [];
-    for (let r = 0; r < filas; r++) for (const c of cols) colores.push(r < c.length ? c[r] : "NONE");
-    return { columnas: cols.length, filas, colores };
-  };
-
-  /** Orden: colores propios > paleta de la empresa > paleta base. */
-  SFC.paleta = function () {
-    return SFC.leerPaleta(textoPaleta());
-  };
-
-  const textoPaleta = () => SFC.leer("coloresPropios", "") || SFC.leer("coloresEmpresa", "") || SFC.PALETA_BASE;
-
-  /** Color principal según la empresa: [Defecto] Principal o CuadroRelleno, o el tono base (4º) de la primera columna con color. */
-  SFC.principalDeFabrica = function () {
-    const f = fijosEmpresa();
-    if (f) return f.principal;
-    const t = textoPaleta();
-    for (const clave of ["Principal", "CuadroRelleno"]) {
-      const m = new RegExp("^[ \\t]*" + clave + "[ \\t]*=[ \\t]*#?([0-9a-f]{6})\\b", "im").exec(t);
-      if (m) return m[1].toUpperCase();
-    }
-    const p = SFC.leerPaleta(t);
-    for (let c = 1; c < p.columnas; c++) {
-      const h = p.colores[Math.min(3, p.filas - 1) * p.columnas + c];
-      if (!/^[0-9A-F]{6}$/.test(h)) continue;
-      const v = [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16)), mx = Math.max(...v);
-      if (mx && (mx - Math.min(...v)) / mx >= 0.35) return h;      // sin contar los grises
-    }
-    return FIJOS_PRINCIPAL;
-  };
-  const FIJOS_PRINCIPAL = "0A2540";
-
-  /** Color principal para íconos, números y tablas: el que eligió el usuario o el de su empresa. */
-  SFC.colorPrincipal = () => SFC.leer("colorPrincipal", null) || SFC.principalDeFabrica();
-
-  SFC.esNinguno = (hex) => !hex || String(hex).toUpperCase() === "NONE";
-  SFC.hex = (h) => "#" + String(h).replace("#", "").toUpperCase();
-  SFC.esOscuro = function (hex) {
-    const n = parseInt(String(hex).replace("#", ""), 16);
-    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-    return 0.299 * r + 0.587 * g + 0.114 * b < 140;
-  };
+  const SFC = window.SFC, Aviso = SFC.Aviso;
+  SFC.APP = "PowerPoint";
+  SFC.motor = (fn) => PowerPoint.run(fn);
 
   // ---------------------------------------------------------------- selección y slide
   /** Formas seleccionadas, con posición y tamaño cargados. */
@@ -182,7 +49,7 @@
         const sl = await SFC.slideActual(ctx);
         const b64 = sl.exportAsBase64();
         await ctx.sync();
-        const xml = await SFC.leerDeZip(SFC.base64ABytes(b64.value), "ppt/presentation.xml");
+        const xml = await (await SFC.abrirZip(new Blob([SFC.base64ABytes(b64.value)]))).leer("ppt/presentation.xml");
         const m = /<p:sldSz[^>]*cx="(\d+)"[^>]*cy="(\d+)"/.exec(xml || "");
         if (m) t = { w: +m[1] / 12700, h: +m[2] / 12700 };
       }
@@ -190,46 +57,6 @@
     t = t || { w: 960, h: 540 };
     SFC._tam[clave] = t;
     return t;
-  };
-
-  // ---------------------------------------------------------------- base64 y zip
-  SFC.base64ABytes = function (b64) {
-    const bin = atob(b64);
-    const u = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-    return u;
-  };
-  SFC.bytesABase64 = function (bytes) {
-    const u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-    let s = "";
-    for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
-    return btoa(s);
-  };
-
-  /** Lee un archivo de texto dentro de un zip (pptx). Solo lo necesario para leer presentation.xml. */
-  SFC.leerDeZip = async function (u, nombre) {
-    const dv = new DataView(u.buffer, u.byteOffset, u.byteLength);
-    let eocd = -1;
-    for (let i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-    if (eocd < 0) return null;
-    const n = dv.getUint16(eocd + 10, true);
-    let p = dv.getUint32(eocd + 16, true);
-    const dec = new TextDecoder();
-    for (let k = 0; k < n; k++) {
-      const metodo = dv.getUint16(p + 10, true), tam = dv.getUint32(p + 20, true);
-      const ln = dv.getUint16(p + 28, true), le = dv.getUint16(p + 30, true), lc = dv.getUint16(p + 32, true);
-      const off = dv.getUint32(p + 42, true);
-      const nm = dec.decode(u.subarray(p + 46, p + 46 + ln));
-      if (nm === nombre) {
-        const inicio = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
-        const datos = u.subarray(inicio, inicio + tam);
-        if (metodo === 0) return dec.decode(datos);
-        const ds = new Blob([datos]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-        return await new Response(ds).text();
-      }
-      p += 46 + ln + le + lc;
-    }
-    return null;
   };
 
   // ================================================================= ALINEAR Y ORDENAR
@@ -296,7 +123,7 @@
   });
 
   SFC.ordenar = (pos) => SFC.run(async (ctx) => {
-    if (!SFC.has("1.8")) throw new Aviso("Ordenar necesita PowerPoint de Microsoft 365 (versión 2504 o más nueva).");
+    SFC.exigir("1.8", "Ordenar");
     const s = await SFC.seleccion(ctx, 1);
     const orden = pos === "frente" || pos === "atras" ? s : s.slice().reverse();
     const v = { frente: "BringToFront", adelante: "BringForward", atras: "SendBackward", fondo: "SendToBack" }[pos];
@@ -305,17 +132,17 @@
   });
 
   SFC.agrupar = () => SFC.run(async (ctx) => {
-    if (!SFC.has("1.8")) throw new Aviso("Agrupar necesita PowerPoint de Microsoft 365 (versión 2504 o más nueva).");
+    SFC.exigir("1.8", "Agrupar");
     const s = await SFC.seleccion(ctx, 2, "Selecciona al menos 2 formas para agrupar.");
     const sl = await SFC.slideActual(ctx);
     const g = sl.shapes.addGroup(s.map((f) => f.id));
     g.load("id");
     await ctx.sync();
-    try { ctx.presentation.setSelectedShapes([g.id]); await ctx.sync(); } catch (e) {}
+    await seleccionar(ctx, [g.id]);
   });
 
   SFC.desagrupar = () => SFC.run(async (ctx) => {
-    if (!SFC.has("1.8")) throw new Aviso("Desagrupar necesita PowerPoint de Microsoft 365 (versión 2504 o más nueva).");
+    SFC.exigir("1.8", "Desagrupar");
     const s = await SFC.seleccion(ctx, 1);
     const grupos = s.filter((f) => f.type === "Group");
     if (!grupos.length) throw new Aviso("Selecciona un grupo.");
@@ -324,7 +151,7 @@
   });
 
   SFC.rotar = (grados) => SFC.run(async (ctx) => {
-    if (!SFC.has("1.10")) throw new Aviso("Rotar necesita PowerPoint de Microsoft 365 (versión 2601 o más nueva).");
+    SFC.exigir("1.10", "Rotar");
     const s = await SFC.seleccion(ctx, 1);
     s.forEach((f) => f.load("rotation"));
     await ctx.sync();
@@ -409,7 +236,7 @@
 
   // En tablas Office.js no informa qué celdas están marcadas: el color se aplica a toda la tabla.
   function colorTabla(f, destino, col) {
-    if (!SFC.has("1.9")) throw new Aviso("Colorear tablas necesita PowerPoint de Microsoft 365 (versión 2508 o más nueva).");
+    SFC.exigir("1.9", "Colorear tablas");
     const t = f.getTable();
     t.load("rowCount,columnCount");
     return t.context.sync().then(() => {
@@ -475,7 +302,7 @@
   }
 
   async function seleccionar(ctx, ids) {
-    try { ctx.presentation.setSelectedShapes(ids); await ctx.sync(); } catch (e) {}
+    try { (await SFC.slideActual(ctx)).setSelectedShapes(ids); await ctx.sync(); } catch (e) { /* no se pudo seleccionar: el cambio ya está hecho */ }
   }
 
   function textoForma(s, texto, opt) {
@@ -506,8 +333,8 @@
     }
     if (!texto || texto === "quitar") throw new Aviso("La slide no tiene sello.");
     const t = await SFC.tamanoSlide(ctx);
-    const teck = !!fijosEmpresa(), w = teck ? 95.1 : 100, h = teck ? 18.3 : 20;
-    const { s } = await nuevaForma(ctx, "Rectangle", t.w - (teck ? 37.9 : 36) - w, 14, w, h, "SgDraft");
+    const w = 100, h = 20;
+    const { s } = await nuevaForma(ctx, "Rectangle", t.w - 36 - w, 14, w, h, "SgDraft");
     s.fill.setSolidColor("#FFFFFF");
     s.lineFormat.color = SFC.hex(SFC.fijo("rojo")); s.lineFormat.weight = 1;
     textoForma(s, texto, { tam: 10, negrita: true, color: SFC.hex(SFC.fijo("rojo")), alinear: "Center", margen: 1 });
@@ -579,13 +406,145 @@
     await seleccionar(ctx, [s.id]);
   });
 
+  // ---------------------------------------------------------------- cuadros, headers, chevrones, listas y notas
+  const MARGEN = 36, ARRIBA = 120, CUERPO = 155;
+
+  /** Agrupa si esta versión lo permite y deja seleccionado lo insertado. */
+  async function juntarYSeleccionar(ctx, sl, formas, nombre) {
+    formas.forEach((f) => f.load("id"));
+    await ctx.sync();
+    let ids = formas.map((f) => f.id);
+    if (ids.length > 1 && SFC.has("1.8")) {
+      const g = sl.shapes.addGroup(ids);
+      g.name = nombre + "_" + Date.now().toString(36);
+      g.load("id");
+      await ctx.sync();
+      ids = [g.id];
+    }
+    await seleccionar(ctx, ids);
+  }
+
+  /** Cuadro con el color principal y texto centrado que contrasta con el fondo. */
+  SFC.cuadro = (redondeado) => SFC.run(async (ctx) => {
+    const col = SFC.colorPrincipal();
+    const { s, sl } = await nuevaForma(ctx, redondeado ? "RoundRectangle" : "Rectangle", MARGEN, CUERPO, 200, 60, "SgCuadro");
+    s.fill.setSolidColor(SFC.hex(col));
+    s.lineFormat.visible = false;
+    if (redondeado && SFC.has("1.10")) s.adjustments.set(0, 0.1);
+    textoForma(s, "Texto", { tam: 14, color: SFC.esOscuro(col) ? "#FFFFFF" : "#000000", alinear: "Center", margen: 5 });
+    await juntarYSeleccionar(ctx, sl, [s], "SgCuadro");
+  });
+
+  /** Headers de n columnas: título en negrita con una línea debajo, repartidos entre los márgenes. */
+  SFC.headers = (n) => SFC.run(async (ctx) => {
+    const t = await SFC.tamanoSlide(ctx), sl = await SFC.slideActual(ctx), sep = 24, alto = 24, w = (t.w - 2 * MARGEN - (n - 1) * sep) / n;
+    const formas = [];
+    for (let i = 0; i < n; i++) {
+      const x = MARGEN + i * (w + sep);
+      const tx = sl.shapes.addTextBox("Header", { left: x, top: ARRIBA, width: w, height: alto });
+      tx.name = "SgHeaderTexto_" + i;
+      textoForma(tx, "Header", { tam: 16, negrita: true, margen: 2.8 });
+      const ln = sl.shapes.addLine("Straight", { left: x, top: ARRIBA + alto + 2, width: w, height: 0 });
+      ln.name = "SgHeaderLinea_" + i;
+      ln.lineFormat.color = SFC.hex(SFC.colorPrincipal()); ln.lineFormat.weight = 1.5;
+      formas.push(tx, ln);
+    }
+    await juntarYSeleccionar(ctx, sl, formas, "SgHeader");
+  });
+
+  /** Proceso de n etapas con flechas encajadas. */
+  SFC.chevrones = (n) => SFC.run(async (ctx) => {
+    const t = await SFC.tamanoSlide(ctx), sl = await SFC.slideActual(ctx), alto = 46, sep = 3, W = t.w - 2 * MARGEN;
+    // Sin acceso a la punta (versiones anteriores a 1.10) queda la de fábrica, que mide media altura
+    const punta = SFC.has("1.10") ? 0.25 : 0.5, d = punta * alto, w = (W + (n - 1) * (d - sep)) / n, col = SFC.colorPrincipal();
+    const formas = [];
+    for (let i = 0; i < n; i++) {
+      const s = sl.shapes.addGeometricShape(i ? "Chevron" : "HomePlate", { left: MARGEN + i * (w - d + sep), top: ARRIBA, width: w, height: alto });
+      s.name = "SgChevron_" + i;
+      if (SFC.has("1.10")) s.adjustments.set(0, punta);
+      s.fill.setSolidColor(SFC.hex(col));
+      s.lineFormat.visible = false;
+      textoForma(s, "Etapa " + (i + 1), { tam: 14, color: SFC.esOscuro(col) ? "#FFFFFF" : "#000000", alinear: "Center", margen: 2.8 });
+      formas.push(s);
+    }
+    await juntarYSeleccionar(ctx, sl, formas, "SgChevrones");
+  });
+
+  async function cuadroDeTexto(ctx, texto, caja, nombre, opt) {
+    const sl = await SFC.slideActual(ctx);
+    const s = sl.shapes.addTextBox(texto, { left: caja[0], top: caja[1], width: caja[2], height: caja[3] });
+    s.name = nombre + "_" + Date.now().toString(36);
+    textoForma(s, texto, opt);
+    s.textFrame.verticalAlignment = opt.vertical || "Top";
+    return { s, sl };
+  }
+
+  SFC.lista = () => SFC.run(async (ctx) => {
+    const { s, sl } = await cuadroDeTexto(ctx, "Texto\nTexto\nTexto", [MARGEN, CUERPO, 300, 70], "SgLista", { tam: 14, margen: 2.8 });
+    s.textFrame.textRange.paragraphFormat.bulletFormat.visible = true;
+    await juntarYSeleccionar(ctx, sl, [s], "SgLista");
+  });
+
+  SFC.notaAlPie = () => SFC.run(async (ctx) => {
+    const t = await SFC.tamanoSlide(ctx);
+    const { s, sl } = await cuadroDeTexto(ctx, "Nota: \nFuente: ", [MARGEN, t.h - 44 - 24, t.w - 2 * MARGEN, 24], "SgNota", { tam: 8, color: "#5B6775", margen: 0, vertical: "Bottom" });
+    await juntarYSeleccionar(ctx, sl, [s], "SgNota");
+  });
+
+  // ---------------------------------------------------------------- archivos del equipo (los elige la persona; no salen de PowerPoint)
+  /** Inserta una imagen del equipo, sin deformarla, en a lo más 40% del ancho y 50% del alto de la slide. */
+  SFC.insertarImagen = async function (archivo) {
+    const url = await new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => mal(r.error); r.readAsDataURL(archivo); });
+    const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error("formato de imagen no compatible")); i.src = url; });
+    let t = { w: 960, h: 540 };
+    try { await PowerPoint.run(async (ctx) => { t = await SFC.tamanoSlide(ctx); }); } catch (e) {}
+    const f = Math.min((t.w * 0.4) / img.width, (t.h * 0.5) / img.height), w = img.width * f, h = img.height * f;
+    await SFC.insertarBinario(url.slice(url.indexOf(",") + 1), Office.CoercionType.Image,
+      { imageLeft: (t.w - w) / 2, imageTop: (t.h - h) / 2, imageWidth: w, imageHeight: h });
+  };
+
+  const sinMarcas = (x) => x.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+
+  /** Texto de cada slide de un .pptx, en el orden de la presentación. Devuelve [{n, id, titulo, texto}]. */
+  SFC.leerSlidesDeArchivo = async function (archivo) {
+    const zip = await SFC.abrirZip(archivo);
+    const pres = await zip.leer("ppt/presentation.xml"), rels = await zip.leer("ppt/_rels/presentation.xml.rels");
+    if (!pres || !rels) throw new Aviso(archivo.name + " no es una presentación .pptx.");
+    const destino = {};
+    for (const m of rels.match(/<Relationship\b[^>]*>/g) || []) {
+      const id = /\bId="([^"]+)"/.exec(m), a = /\bTarget="([^"]+)"/.exec(m);
+      if (id && a) destino[id[1]] = a[1].startsWith("/") ? a[1].slice(1) : "ppt/" + a[1];
+    }
+    const res = [];
+    for (const m of pres.match(/<p:sldId\b[^>]*>/g) || []) {
+      const id = /\sid="(\d+)"/.exec(m), rid = /\br:id="([^"]+)"/.exec(m);
+      const xml = id && rid ? await zip.leer(destino[rid[1]]) : null;
+      if (!xml) continue;
+      const textos = (s) => (s.match(/<a:p>[\s\S]*?<\/a:p>|<a:p [\s\S]*?<\/a:p>/g) || [])
+        .map((p) => sinMarcas((p.match(/<a:t>[^<]*<\/a:t>/g) || []).map((x) => x.slice(5, -6)).join(""))).filter((x) => x.trim());
+      const conTitulo = (xml.match(/<p:sp>[\s\S]*?<\/p:sp>|<p:sp [\s\S]*?<\/p:sp>/g) || []).find((s) => /<p:ph\b[^>]*type="(title|ctrTitle)"/.test(s));
+      const todos = textos(xml), titulo = conTitulo ? textos(conTitulo).join(" ") : "";
+      res.push({ n: res.length + 1, id: id[1], titulo: titulo || todos[0] || "(sin texto)", texto: todos.join(" · ") });
+    }
+    return res;
+  };
+
+  /** Inserta slides de un .pptx del equipo después de la slide actual. ids: identificadores que entrega leerSlidesDeArchivo. */
+  SFC.insertarDeArchivo = (archivo, ids, conservarDiseno) => SFC.run(async (ctx) => {
+    const b64 = SFC.bytesABase64(await archivo.arrayBuffer());
+    const op = { formatting: conservarDiseno ? "KeepSourceFormatting" : "UseDestinationTheme", sourceSlideIds: ids.map((x) => x + "#") };
+    try { op.targetSlideId = (await SFC.slideActual(ctx)).id; } catch (e) { if (!(e instanceof Aviso)) throw e; }
+    ctx.presentation.insertSlidesFromBase64(b64, op);
+    await ctx.sync();
+  });
+
   // ---------------------------------------------------------------- SVG (íconos y símbolos)
   /** Inserta un SVG en la slide actual (queda como gráfico; PowerPoint permite convertirlo a forma). */
-  SFC.insertarSvg = function (svg, opciones) {
+  SFC.insertarSvg = (svg, opciones) => SFC.insertarBinario(svg, Office.CoercionType.XmlSvg, opciones);
+
+  SFC.insertarBinario = function (datos, tipo, opciones) {
     return new Promise((resolve, reject) => {
-      const o = { coercionType: Office.CoercionType.XmlSvg };
-      if (opciones) Object.assign(o, opciones);
-      Office.context.document.setSelectedDataAsync(svg, o, (r) =>
+      Office.context.document.setSelectedDataAsync(datos, Object.assign({ coercionType: tipo }, opciones), (r) =>
         r.status === Office.AsyncResultStatus.Succeeded ? resolve() : reject(r.error));
     });
   };
@@ -656,7 +615,7 @@
 
   // ================================================================= TABLAS
   function soloTabla19() {
-    if (!SFC.has("1.9")) throw new Aviso("Las herramientas de tablas necesitan PowerPoint de Microsoft 365 (versión 2508 o más nueva).");
+    SFC.exigir("1.9", "Herramientas de tablas");
   }
   async function tablaSeleccionada(ctx) {
     soloTabla19();
@@ -813,7 +772,7 @@
       await PowerPoint.run(async (ctx) => {
         ctx.presentation.setSelectedSlides([h.slideId]);
         await ctx.sync();
-        if (h.shapeId) { ctx.presentation.setSelectedShapes([h.shapeId]); await ctx.sync(); }
+        if (h.shapeId) { (await SFC.slideActual(ctx)).setSelectedShapes([h.shapeId]); await ctx.sync(); }
       });
     } catch (e) { console.warn(e); }
   };

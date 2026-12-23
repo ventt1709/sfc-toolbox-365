@@ -134,7 +134,7 @@
       await pedir("/rest/v1/sesiones?on_conflict=user_id,equipo", {
         token: tk,
         headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-        json: { user_id: s.userId, equipo: idEquipo(), nombre_equipo: "Office Add-in", version: "365-" + SFC.VERSION, ultima: new Date().toISOString() },
+        json: { user_id: s.userId, equipo: idEquipo(), nombre_equipo: SFC.APP + (SFC.esMac() ? " en Mac" : " 365"), version: "365-" + SFC.VERSION, ultima: new Date().toISOString() },
       });
     } catch (e) { /* tabla sesiones no creada o sin internet: no es importante */ }
   };
