@@ -1,86 +1,9 @@
-/* SFC Toolbox 365 - panel lateral */
+/* SFC Toolbox 365 - panel lateral de PowerPoint. Lo común con Excel está en panel.js. */
 (function () {
   "use strict";
-  const SFC = window.SFC;
-  const $ = (id) => document.getElementById(id);
-  const el = (tag, attrs, html) => {
-    const e = document.createElement(tag);
-    if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
-    if (html != null) e.innerHTML = html;
-    return e;
-  };
-
-  // ---------------------------------------------------------------- avisos
-  let tAviso = null;
-  SFC.onMensaje = function (texto, tipo) {
-    const a = $("aviso");
-    a.textContent = texto;
-    a.className = "aviso " + (tipo || "info");
-    clearTimeout(tAviso);
-    tAviso = setTimeout(() => a.classList.add("oculto"), tipo === "error" ? 7000 : 3500);
-  };
-
-  // ---------------------------------------------------------------- pestañas
-  let tabActual = "diseno";
-  function mostrarTab(nombre) {
-    if (!SFC.licenciaActiva() && nombre !== "cuenta") { mostrarLogin(); return; }
-    tabActual = nombre;
-    $("login").classList.add("oculto");
-    document.querySelectorAll(".pag").forEach((p) => p.classList.toggle("oculto", p.id !== "tab-" + nombre));
-    document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === nombre));
-    if (nombre === "iconos") cargarIconos();
-    if (nombre === "slides") cargarSlides();
-    if (nombre === "cuenta") pintarCuenta();
-    if (nombre === "simbolos") pintarSimbolos();
-  }
-  function mostrarLogin() {
-    document.querySelectorAll(".pag").forEach((p) => p.classList.add("oculto"));
-    $("login").classList.remove("oculto");
-  }
-
-  function pintarCabecera() {
-    const s = SFC.sesion(), l = SFC.licencia();
-    $("cabSub").textContent = s ? s.email + (l.empresaNombre || l.empresa ? " · " + (l.empresaNombre || l.empresa) : "") : "Sin sesión";
-    $("cabAvatar").textContent = s ? s.email[0].toUpperCase() : "?";
-  }
-
-  // ---------------------------------------------------------------- cuenta
-  function pintarCuenta() {
-    const s = SFC.sesion(), l = SFC.licencia();
-    $("ctaInfo").innerHTML = s
-      ? `Sesión: ${s.email}<br>Empresa: ${l.empresaNombre || l.empresa || "-"}<br>${SFC.estadoTexto()}${l.admin ? "<br>Administrador de la biblioteca" : ""}`
-      : "Sin sesión.";
-    $("ctaColores").value = SFC.leer("coloresPropios", "");
-    $("ctaPrincipal").value = SFC.colorPrincipal();
-    const sets = ["1.4", "1.5", "1.8", "1.9", "1.10"].map((v) => v + (SFC.has(v) ? " ✓" : " ✗")).join(" · ");
-    $("ctaAdmin").classList.toggle("oculto", !l.admin);
-    $("ctaVersion").innerHTML = `SFC Toolbox 365 v${SFC.VERSION}<br>API de PowerPoint: ${sets}`;
-  }
+  const SFC = window.SFC, P = SFC.Panel, { $, el, elHtml } = P;
 
   // ---------------------------------------------------------------- diseño
-  const ICO = {
-    alin_izq: '<path d="M3 2v20" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="14" height="5" rx="1"/><rect x="5" y="14" width="9" height="5" rx="1"/>',
-    alin_centro: '<path d="M12 2v20" stroke="currentColor" stroke-width="2"/><rect x="4" y="5" width="16" height="5" rx="1"/><rect x="7" y="14" width="10" height="5" rx="1"/>',
-    alin_der: '<path d="M21 2v20" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="14" height="5" rx="1"/><rect x="10" y="14" width="9" height="5" rx="1"/>',
-    alin_arriba: '<path d="M2 3h20" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="5" height="14" rx="1"/><rect x="14" y="5" width="5" height="9" rx="1"/>',
-    alin_medio: '<path d="M2 12h20" stroke="currentColor" stroke-width="2"/><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="7" width="5" height="10" rx="1"/>',
-    alin_abajo: '<path d="M2 21h20" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="5" height="14" rx="1"/><rect x="14" y="10" width="5" height="9" rx="1"/>',
-    dist_h: '<path d="M2 3v18M22 3v18" stroke="currentColor" stroke-width="2"/><rect x="9" y="6" width="6" height="12" rx="1"/>',
-    dist_v: '<path d="M3 2h18M3 22h18" stroke="currentColor" stroke-width="2"/><rect x="6" y="9" width="12" height="6" rx="1"/>',
-    juntar_h: '<rect x="3" y="7" width="9" height="10" rx="1"/><rect x="12" y="7" width="9" height="10" rx="1" opacity=".55"/>',
-    juntar_v: '<rect x="7" y="3" width="10" height="9" rx="1"/><rect x="7" y="12" width="10" height="9" rx="1" opacity=".55"/>',
-    igual_ancho: '<rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1" opacity=".55"/>',
-    igual_alto: '<rect x="4" y="3" width="6" height="18" rx="1"/><rect x="14" y="3" width="6" height="18" rx="1" opacity=".55"/>',
-    igual_tamano: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1" opacity=".55"/>',
-    intercambiar: '<path d="M4 8h14l-4-4M20 16H6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-    orden_frente: '<rect x="3" y="3" width="11" height="11" rx="1" opacity=".45"/><rect x="9" y="9" width="12" height="12" rx="1"/>',
-    orden_adelante: '<rect x="3" y="3" width="11" height="11" rx="1" opacity=".45"/><rect x="9" y="9" width="12" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>',
-    orden_atras: '<rect x="9" y="9" width="12" height="12" rx="1" opacity=".45"/><rect x="3" y="3" width="11" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>',
-    orden_fondo: '<rect x="9" y="9" width="12" height="12" rx="1" opacity=".45"/><rect x="3" y="3" width="11" height="11" rx="1"/>',
-    agrupar: '<rect x="2" y="2" width="20" height="20" rx="2" fill="none" stroke="currentColor" stroke-dasharray="3 2"/><rect x="5" y="5" width="7" height="7" rx="1"/><rect x="12" y="12" width="7" height="7" rx="1" opacity=".55"/>',
-    desagrupar: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1" opacity=".55"/>',
-    rotar: '<path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-  };
   const TIPS = {
     alin_izq: "Alinear a la izquierda", alin_centro: "Alinear al centro", alin_der: "Alinear a la derecha",
     alin_arriba: "Alinear arriba", alin_medio: "Alinear al medio", alin_abajo: "Alinear abajo",
@@ -94,64 +17,110 @@
   function pintarDiseno() {
     const g = $("gridAlinear");
     g.innerHTML = "";
-    for (const id of Object.keys(ICO)) {
-      const b = el("button", { title: TIPS[id], "data-acc": id }, `<svg viewBox="0 0 24 24" fill="currentColor" style="color:#00285f">${ICO[id]}</svg>`);
+    for (const id of Object.keys(TIPS)) {
+      const b = elHtml("button", { title: TIPS[id], "data-acc": id }, `<img src="assets/${id}-80.png" alt="">`);
       g.appendChild(b);
     }
     $("chkPrimera").checked = !!SFC.leer("alinearPrimera", false);
     $("chkPrimera").onchange = (e) => SFC.guardar("alinearPrimera", e.target.checked);
-    pintarPaleta();
+    pintarPaleta(); pintarSemaforos();
+  }
+
+  function pintarSemaforos() {
+    document.querySelectorAll("[data-fijo]").forEach((p) => (p.style.background = "#" + SFC.fijo(p.dataset.fijo)));
   }
 
   let destino = "relleno";
-  function pintarPaleta() {
-    const p = SFC.paleta();
-    const cont = $("paleta");
-    cont.innerHTML = "";
-    cont.style.gridTemplateColumns = `repeat(${p.columnas}, 1fr)`;
-    p.colores.forEach((c) => {
-      const b = el("button", { title: SFC.esNinguno(c) ? "Sin color" : "#" + c });
-      if (SFC.esNinguno(c)) b.className = "ninguno"; else b.style.background = "#" + c;
-      b.onclick = () => SFC.aplicarColor(destino, c);
-      cont.appendChild(b);
-    });
-  }
+  const pintarPaleta = () => P.pintarPaleta($("paleta"), (c) => SFC.aplicarColor(destino, c));
 
   // ---------------------------------------------------------------- íconos
-  let indiceIconos = null, estiloIcono = "solido";
-  const cacheCat = {};
+  let estiloIcono = "solido", indiceIconos = null, catsIconos = [], fuenteIconos = null;
+  const cacheCat = {}, cacheIndice = {};
   const leerJson = (buf) => JSON.parse(new TextDecoder().decode(buf));
+  const carpetaIconos = (fuente) => (fuente === "empresa" ? SFC.licencia().empresa : SFC.COMUN) + "/iconos/";
+
+  /** Al cambiar de cuenta: nada de la biblioteca anterior queda en pantalla ni en memoria. */
+  function olvidarBibliotecas() {
+    [cacheCat, cacheIndice].forEach((c) => Object.keys(c).forEach((k) => delete c[k]));
+    indiceIconos = fuenteIconos = indiceSlides = null;
+    catsIconos = [];
+    ["icoGrid", "icoCat", "icoRubro", "sldGrid", "sldCat"].forEach((id) => ($(id).innerHTML = ""));
+    colorSimbolo = null;
+  }
+
+  /** Con rubro: sus categorías primero y después las generales. Sin rubro: todas, con las generales primero. */
+  function ordenarPorRubro(cats, rubro) {
+    const general = (c) => !c.rubro || c.rubro === "general";
+    const propias = cats.filter((c) => !general(c) && c.rubro === rubro), generales = cats.filter(general);
+    return propias.length ? propias.concat(generales) : generales.concat(cats.filter((c) => !general(c)));
+  }
+
+  async function leerIndice(fuente) {
+    const ruta = carpetaIconos(fuente) + "indice.json";
+    return (cacheIndice[ruta] = cacheIndice[ruta] || leerJson(await SFC.bibDescargar(ruta)));
+  }
+
+  /** Abre la biblioteca que eligió el usuario; si no ha elegido, la de su empresa, y si no hay, la común. */
   async function cargarIconos() {
-    const msg = $("icoMsg");
+    const msg = $("icoMsg"), emp = SFC.licencia().empresa, sel = $("icoFuente");
+    sel.classList.toggle("oculto", !emp);
     if (!indiceIconos) {
-      msg.textContent = "Cargando íconos de tu empresa...";
-      try {
-        const emp = SFC.licencia().empresa;
-        indiceIconos = leerJson(await SFC.bibDescargar(emp + "/iconos/indice.json"));
-      } catch (e) {
-        msg.textContent = "Tu empresa todavía no tiene íconos en la biblioteca" + (SFC.licencia().admin ? ". Súbelos desde la pestaña Cuenta (botón de tu inicial arriba a la derecha)." : ".");
-        $("icoGrid").innerHTML = "";
+      msg.textContent = "Cargando íconos...";
+      const elegida = emp ? SFC.leer("icoFuente", null) : "comun";
+      let err = null;
+      for (const f of elegida ? [elegida] : ["empresa", "comun"]) {
+        try { indiceIconos = await leerIndice(f); fuenteIconos = f; break; } catch (e) { err = e; fuenteIconos = f; console.warn("iconos", f, e); }
+      }
+      sel.value = fuenteIconos;
+      if (!indiceIconos) {
+        $("icoGrid").innerHTML = $("icoCat").innerHTML = "";
+        $("icoRubro").classList.add("oculto");
+        msg.textContent = fuenteIconos === "empresa"
+          ? "Tu empresa todavía no tiene íconos en la biblioteca" + (SFC.licencia().admin ? ". Súbelos desde la pestaña Cuenta (botón de tu inicial arriba a la derecha)." : ".")
+          : "No se pudieron cargar los íconos: " + err.message;
         return;
       }
-      const sel = $("icoCat");
-      indiceIconos.forEach((c, i) => sel.appendChild(el("option", { value: i }, `${c.nombre} (${c.cantidad})`)));
-      sel.value = SFC.leer("icoCat", 0);
-      if (sel.selectedIndex < 0) sel.selectedIndex = 0;
-      sel.onchange = () => { SFC.guardar("icoCat", +sel.value); pintarIconos(); };
+      llenarRubros();
+      llenarCategorias(SFC.leer("icoCat_" + fuenteIconos, null));
     }
     msg.textContent = "";
-    pintarIconos();
+    await pintarIconos();
   }
+
+  function llenarRubros() {
+    const sel = $("icoRubro"), rubros = indiceIconos.filter((c) => c.rubro && c.rubro !== "general");
+    sel.innerHTML = "";
+    sel.classList.toggle("oculto", !rubros.length);
+    sel.appendChild(el("option", { value: "todos" }, "Todos los rubros"));
+    rubros.forEach((c) => sel.appendChild(el("option", { value: c.rubro }, "Rubro: " + c.nombre)));
+    sel.value = SFC.rubro();
+    if (sel.selectedIndex < 0) sel.selectedIndex = 0;
+  }
+
+  function llenarCategorias(archivo) {
+    const sel = $("icoCat");
+    catsIconos = ordenarPorRubro(indiceIconos, SFC.rubro());
+    sel.innerHTML = "";
+    catsIconos.forEach((c) => sel.appendChild(el("option", { value: c.archivo }, `${c.nombre} (${c.cantidad})`)));
+    sel.value = archivo;
+    if (sel.selectedIndex < 0) sel.selectedIndex = 0;
+  }
+
   async function pintarIconos() {
     if (!indiceIconos) return;
-    const c = indiceIconos[+$("icoCat").value || 0];
-    if (!cacheCat[c.archivo]) cacheCat[c.archivo] = leerJson(await SFC.bibDescargar(SFC.licencia().empresa + "/iconos/" + c.archivo));
+    const archivo = $("icoCat").value;
+    if (!archivo) return;
+    const ruta = carpetaIconos(fuenteIconos) + archivo;
+    try {
+      if (!cacheCat[ruta]) cacheCat[ruta] = leerJson(await SFC.bibDescargar(ruta));
+    } catch (e) { $("icoMsg").textContent = "No se pudo cargar la categoría: " + e.message; return; }
+    if (!indiceIconos || archivo !== $("icoCat").value || ruta !== carpetaIconos(fuenteIconos) + archivo) return;   // ya eligió otra
     paletaEleccion("paletaIco", pintarIconos);
     const g = $("icoGrid");
     g.innerHTML = "";
     const col = colorIns();
-    cacheCat[c.archivo].forEach((ic) => {
-      const b = el("button", { title: ic.n }, SFC.svgIcono(ic, estiloIcono, col));
+    cacheCat[ruta].forEach((ic) => {
+      const b = elHtml("button", { title: ic.es || ic.n }, SFC.svgIcono(ic, estiloIcono, col));
       b.onclick = () => insertarIcono(ic);
       g.appendChild(b);
     });
@@ -166,13 +135,11 @@
         n++;
       }
       msg.textContent = n + " archivos subidos.";
-      indiceIconos = null;
-      Object.keys(cacheCat).forEach((k) => delete cacheCat[k]);
-      $("icoCat").innerHTML = "";
+      olvidarBibliotecas();
     } catch (e) { msg.textContent = "Error al subir: " + e.message; }
   }
   async function insertarIcono(ic) {
-    if (!SFC.licenciaActiva()) return mostrarLogin();
+    if (!SFC.licenciaActiva()) return P.mostrarLogin();
     try {
       const tam = 40;
       await SFC.insertarSvg(SFC.svgIcono(ic, estiloIcono, colorIns()), await SFC.lugarSvg(tam, tam * ic.h / ic.w));
@@ -184,18 +151,7 @@
   let colorSimbolo = null;
   const colorIns = () => (colorSimbolo = colorSimbolo || SFC.leer("colorInsertar", null) || SFC.colorPrincipal());
   function paletaEleccion(idCont, alCambiar) {
-    const p = SFC.paleta(), cont = $(idCont);
-    colorIns();
-    cont.innerHTML = "";
-    cont.style.gridTemplateColumns = `repeat(${p.columnas}, 1fr)`;
-    p.colores.forEach((c) => {
-      if (SFC.esNinguno(c)) { cont.appendChild(el("span")); return; }
-      const b = el("button", { title: "#" + c });
-      b.style.background = "#" + c;
-      if (c === colorSimbolo) b.classList.add("sel");
-      b.onclick = () => { colorSimbolo = c; SFC.guardar("colorInsertar", c); alCambiar(); };
-      cont.appendChild(b);
-    });
+    P.pintarPaleta($(idCont), (c) => { colorSimbolo = c; SFC.guardar("colorInsertar", c); alCambiar(); }, colorIns(), true);
   }
   function pintarSimbolos() {
     paletaEleccion("paletaSim", pintarSimbolos);
@@ -203,9 +159,9 @@
       const g = $(id);
       g.innerHTML = "";
       lista.forEach(([svg, titulo, nombre]) => {
-        const b = el("button", { title: titulo }, svg);
+        const b = elHtml("button", { title: titulo }, svg);
         b.onclick = async () => {
-          if (!SFC.licenciaActiva()) return mostrarLogin();
+          if (!SFC.licenciaActiva()) return P.mostrarLogin();
           try { await SFC.insertarSvg(svg, await SFC.lugarSvg(18, 18)); await SFC.nombrarSeleccion(nombre); }
           catch (e) { SFC.mensaje("No se pudo insertar: " + (e.message || e), "error"); }
         };
@@ -219,10 +175,16 @@
   }
 
   // ---------------------------------------------------------------- slides
+  /** Parte en la biblioteca que se usó la última vez; si no hay, en la de la empresa o en la común. */
+  function fuenteSlides() { $("sldFuente").value = SFC.leer("sldFuente", SFC.licencia().empresa ? "empresa" : "es"); }
+
   async function cargarSlides() {
-    const fuente = $("sldFuente").value;
     const cat = $("sldCat");
     const l = SFC.licencia();
+    const opEmpresa = $("sldFuente").querySelector("[value=empresa]");
+    opEmpresa.hidden = opEmpresa.disabled = !l.empresa;
+    if (!l.empresa && $("sldFuente").value === "empresa") $("sldFuente").value = "es";
+    const fuente = $("sldFuente").value;
     $("sldAdmin").classList.toggle("oculto", !(fuente === "empresa" && l.admin && SFC.has("1.8")));
     $("sldMsg").textContent = "Cargando...";
     cat.innerHTML = "";
@@ -231,12 +193,17 @@
         const items = await SFC.bibListar("slides");
         const cats = items.filter((x) => x.carpeta);
         if (items.some((x) => !x.carpeta && /\.pptx$/i.test(x.nombre))) cats.unshift({ nombre: "(General)", ruta: items[0].ruta.replace(/[^/]+$/, "") });
+        if (!cats.length && !l.admin && !SFC.leer("sldFuente", null)) { $("sldFuente").value = "es"; return cargarSlides(); }
         if (!cats.length) {
-          $("sldMsg").textContent = "Tu empresa todavía no tiene slides en la biblioteca" + (l.admin ? ". Agrega la primera con el botón de abajo." : ".");
+          $("sldMsg").textContent = "Tu empresa todavía no tiene slides en la biblioteca" + (l.admin ? ". Agrega la primera con el botón de abajo" : "") + ". Arriba puedes elegir las de SFC Toolbox.";
           $("sldGrid").innerHTML = "";
           return;
         }
         cats.forEach((c) => cat.appendChild(el("option", { value: c.carpeta ? c.ruta.split("/").slice(2).join("/") : "" }, c.nombre)));
+      } else {
+        if (!indiceSlides) indiceSlides = leerJson(await SFC.bibDescargar(SFC.COMUN + "/slides/indice.json")).slides;
+        if (fuente !== $("sldFuente").value) return;
+        [...new Set(indiceSlides.filter((x) => x.idioma === fuente).map((x) => x.categoria))].forEach((c) => cat.appendChild(el("option", { value: c }, c)));
       }
       cat.value = SFC.leer("sldCat_" + fuente, cat.options[0].value);
       if (cat.selectedIndex < 0) cat.selectedIndex = 0;
@@ -247,6 +214,7 @@
   }
 
   const urlsBlob = [];
+  let indiceSlides = null;
   async function pintarSlides() {
     const fuente = $("sldFuente").value, catVal = $("sldCat").value;
     SFC.guardar("sldCat_" + fuente, catVal);
@@ -262,6 +230,9 @@
         const base = x.nombre.replace(/\.pptx$/i, "");
         return { nombre: base, pptx: () => SFC.bibDescargar(x.ruta), mini: imgs[base] ? () => SFC.bibDescargar(imgs[base]) : null };
       });
+    } else {
+      const bajar = (r) => () => SFC.bibDescargar(SFC.COMUN + "/slides/" + r);
+      lista = (indiceSlides || []).filter((x) => x.idioma === fuente && x.categoria === catVal).map((x) => ({ nombre: x.nombre, pptx: bajar(x.pptx), mini: bajar(x.img) }));
     }
     $("sldMsg").textContent = lista.length ? "Clic en una slide para insertarla después de la slide actual." : "No hay slides en esta categoría.";
     for (const s of lista) {
@@ -277,7 +248,7 @@
   }
 
   async function insertarSlide(s) {
-    if (!SFC.licenciaActiva()) return mostrarLogin();
+    if (!SFC.licenciaActiva()) return P.mostrarLogin();
     $("sldMsg").textContent = "Insertando " + s.nombre + "...";
     try {
       const b64 = SFC.bytesABase64(await s.pptx());
@@ -316,14 +287,15 @@
 
   // ---------------------------------------------------------------- revisión
   async function escanear() {
-    if (!SFC.licenciaActiva()) return mostrarLogin();
+    if (!SFC.licenciaActiva()) return P.mostrarLogin();
     $("revResumen").textContent = "Revisando...";
     $("revLista").innerHTML = "";
     try {
       const h = await SFC.escanear();
       $("revResumen").textContent = h.length ? h.length + " observaciones. Clic en una para ir a ella." : "Sin observaciones. ¡Todo en orden!";
       h.forEach((x) => {
-        const li = el("li", null, `<b>Slide ${x.slide}</b>`);
+        const li = el("li");
+        li.appendChild(el("b", null, "Slide " + x.slide));
         li.appendChild(document.createTextNode(x.texto));
         li.onclick = () => SFC.irA(x);
         $("revLista").appendChild(li);
@@ -331,98 +303,107 @@
     } catch (e) { $("revResumen").textContent = "No se pudo revisar: " + e.message; }
   }
 
-  let confirmarLimpiar = false;
   async function limpiar(quitar) {
-    if (!SFC.licenciaActiva()) return mostrarLogin();
-    const msg = $("revLimpiarMsg");
+    if (!SFC.licenciaActiva()) return P.mostrarLogin();
+    const msg = $("revLimpiarMsg"), b = $("revLimpiar");
     try {
-      if (quitar && !confirmarLimpiar) {
-        const c = await SFC.marcasInternas(false);
-        const total = c.draft + c.comentarios + c.guias;
-        if (!total) { msg.textContent = "No hay marcas que quitar."; return; }
-        confirmarLimpiar = true;
-        $("revLimpiar").textContent = `Confirmar: quitar ${total} marcas`;
-        $("revLimpiar").classList.add("prim");
+      if (quitar && !b.dataset.normal) {
+        const c = await SFC.marcasInternas(false), total = c.draft + c.comentarios + c.guias;
+        if (!total) msg.textContent = "No hay marcas que quitar."; else P.confirmar(b, `Confirmar: quitar ${total} marcas`);
         return;
       }
+      if (quitar) P.confirmar(b);
       const c = await SFC.marcasInternas(quitar);
       msg.textContent = (quitar ? "Quitadas: " : "Encontradas: ") + `${c.draft} DRAFT, ${c.comentarios} comment boxes, ${c.guias} guías.`;
     } catch (e) { msg.textContent = "Error: " + e.message; }
-    confirmarLimpiar = false;
-    $("revLimpiar").textContent = "Quitar marcas";
-    $("revLimpiar").classList.remove("prim");
+  }
+
+  // ---------------------------------------------------------------- archivos del equipo
+  let deArchivos = [];      // [{archivo, n, id, titulo, texto}]
+  async function abrirArchivos(files) {
+    const msg = $("arcMsg"), malos = [];
+    deArchivos = [];
+    for (const f of files) {
+      msg.textContent = "Leyendo " + f.name + "...";
+      try { deArchivos.push(...(await SFC.leerSlidesDeArchivo(f)).map((x) => Object.assign(x, { archivo: f }))); }
+      catch (e) { malos.push(f.name + " (" + String(e.message).replace(/\.$/, "") + ")"); }
+    }
+    msg.textContent = `${deArchivos.length} slides en ${files.length - malos.length} archivo(s).` + (malos.length ? " No se pudo leer: " + malos.join(", ") + "." : "");
+    pintarArchivos();
+  }
+  const plano = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  function pintarArchivos() {
+    const palabras = plano($("arcTexto").value).split(/\s+/).filter(Boolean), cont = $("arcLista"), MAX = 100;
+    const hay = deArchivos.filter((x) => { const t = plano(x.titulo + " " + x.texto + " " + x.archivo.name); return palabras.every((p) => t.includes(p)); });
+    cont.textContent = "";
+    $("arcTexto").classList.toggle("oculto", !deArchivos.length);
+    hay.slice(0, MAX).forEach((x) => {
+      const li = el("li", { tabindex: "0", title: x.texto.slice(0, 400) });
+      li.appendChild(el("b", null, x.titulo.slice(0, 120)));
+      li.appendChild(el("div", { class: "nota" }, x.archivo.name + ", slide " + x.n));
+      li.onclick = async () => {
+        $("arcMsg").textContent = "Insertando...";
+        const ok = await SFC.insertarDeArchivo(x.archivo, [x.id], $("chkArcDiseno").checked);
+        $("arcMsg").textContent = ok ? "Insertada: " + x.titulo : "";
+      };
+      li.onkeydown = (e) => { if (e.key === "Enter") li.onclick(); };
+      cont.appendChild(li);
+    });
+    if (hay.length > MAX) cont.appendChild(el("li", { class: "nota" }, `Hay ${hay.length - MAX} más: escribe otra palabra para acotar.`));
+  }
+  async function insertarImagenes(files) {
+    if (!SFC.licenciaActiva()) return P.mostrarLogin();
+    for (const f of files) {
+      try { await SFC.insertarImagen(f); } catch (e) { SFC.mensaje("No se pudo insertar " + f.name + ": " + (e.message || e), "error"); }
+    }
   }
 
   // ---------------------------------------------------------------- eventos
   function conectar() {
-    document.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-acc]");
-      if (!b) return;
-      let id = b.dataset.acc;
-      if (id.startsWith("alin_") && $("chkPrimera").checked) id = id.replace("alin_", "prim_");
-      if (!SFC.licenciaActiva()) return mostrarLogin();
-      SFC.accion(id);
-    });
-    $("tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) mostrarTab(b.dataset.tab); };
-    $("cabAvatar").onclick = () => mostrarTab("cuenta");
-    document.querySelectorAll("#segDestino button").forEach((b) => (b.onclick = () => {
-      destino = b.dataset.dest;
-      document.querySelectorAll("#segDestino button").forEach((x) => x.classList.toggle("on", x === b));
-    }));
-    document.querySelectorAll("#segEstilo button").forEach((b) => (b.onclick = () => {
-      estiloIcono = b.dataset.est;
-      document.querySelectorAll("#segEstilo button").forEach((x) => x.classList.toggle("on", x === b));
-      pintarIconos();
-    }));
-    document.querySelectorAll("#filaTransp button").forEach((b) => (b.onclick = () => SFC.licenciaActiva() ? SFC.transparencia(+b.dataset.tr) : mostrarLogin()));
+    P.segmento("segDestino", (d) => (destino = d.dest));
+    P.segmento("segEstilo", (d) => { estiloIcono = d.est; pintarIconos(); });
+    document.querySelectorAll("#filaTransp button").forEach((b) => (b.onclick = () => SFC.licenciaActiva() ? SFC.transparencia(+b.dataset.tr) : P.mostrarLogin()));
     $("btnHex").onclick = () => {
       const h = $("txtHex").value.replace("#", "").trim();
-      if (!/^[0-9a-f]{6}$/i.test(h)) return SFC.mensaje("Escribe un color de 6 dígitos, por ejemplo 00285F.", "info");
+      if (!/^[0-9a-f]{6}$/i.test(h)) return SFC.mensaje("Escribe un color de 6 dígitos, por ejemplo 06313D.", "info");
       SFC.aplicarColor(destino, h.toUpperCase());
     };
-    $("logEntrar").onclick = entrar;
-    $("logClave").onkeydown = (e) => { if (e.key === "Enter") entrar(); };
-    $("ctaSalir").onclick = () => { SFC.logout(); pintarCabecera(); pintarPaleta(); mostrarLogin(); };
-    $("ctaRevisar").onclick = async () => { await SFC.revisarLicencia(); pintarCabecera(); pintarCuenta(); pintarPaleta(); };
-    $("ctaGuardarColores").onclick = () => {
-      SFC.guardar("coloresPropios", $("ctaColores").value.trim());
-      const p = $("ctaPrincipal").value.replace("#", "").trim().toUpperCase();
-      if (/^[0-9A-F]{6}$/.test(p)) SFC.guardar("colorPrincipal", p);
-      pintarPaleta(); colorSimbolo = null; SFC.guardar("colorInsertar", null);
-      SFC.mensaje("Colores guardados.", "ok");
+    $("sldFuente").onchange = () => { SFC.guardar("sldFuente", $("sldFuente").value); cargarSlides(); };
+    $("icoFuente").onchange = () => { SFC.guardar("icoFuente", $("icoFuente").value); indiceIconos = null; cargarIconos(); };
+    $("icoCat").onchange = () => { SFC.guardar("icoCat_" + fuenteIconos, $("icoCat").value); pintarIconos(); };
+    $("icoRubro").onchange = () => {
+      SFC.elegirRubro($("icoRubro").value).catch((e) => SFC.mensaje("El rubro cambió solo en este equipo: " + e.message, "info"));
+      llenarCategorias(null); $("icoCat").onchange();
     };
-    $("sldFuente").onchange = cargarSlides;
     $("sldCat").onchange = () => pintarSlides().catch((e) => ($("sldMsg").textContent = e.message));
     $("sldSubir").onclick = subirSlide;
     $("ctaIconos").onchange = (e) => subirIconos([...e.target.files]);
     $("revEscanear").onclick = escanear;
     $("revContar").onclick = () => limpiar(false);
     $("revLimpiar").onclick = () => limpiar(true);
-  }
-
-  async function entrar() {
-    $("logMsg").textContent = "Conectando...";
-    const err = await SFC.login($("logEmail").value.trim(), $("logClave").value);
-    $("logMsg").textContent = err || "";
-    pintarCabecera();
-    if (!err) { $("logClave").value = ""; pintarPaleta(); SFC.latido(); mostrarTab("diseno"); }
+    // El valor se vacía para poder elegir el mismo archivo otra vez
+    $("arcAbrir").onchange = async (e) => { const f = [...e.target.files]; e.target.value = ""; if (f.length) await abrirArchivos(f); };
+    $("arcTexto").oninput = pintarArchivos;
+    $("imgAbrir").onchange = async (e) => { const f = [...e.target.files]; e.target.value = ""; await insertarImagenes(f); };
   }
 
   // ---------------------------------------------------------------- inicio
-  Office.onReady(async () => {
+  Office.onReady(() => {
     pintarDiseno();
     conectar();
-    pintarCabecera();
-    const tab = new URLSearchParams(location.search).get("tab") || "diseno";
-    if (SFC.sesion()) {
-      mostrarTab(SFC.licenciaActiva() ? tab : "cuenta");
-      await SFC.revisarLicencia();      // en segundo plano: renueva token, licencia y paleta
-      pintarCabecera(); pintarPaleta();
-      if (!SFC.licenciaActiva()) mostrarLogin(); else if (tabActual !== tab) mostrarTab(tab);
-      SFC.latido();
-      setInterval(SFC.latido, 5 * 60 * 1000);
-    } else mostrarLogin();
-    // Si la cinta pide abrir una pestaña (botones Íconos, Slides, Revisión)
-    window.addEventListener("storage", (e) => { if (e.key === "sfc.irTab" && e.newValue) mostrarTab(JSON.parse(e.newValue)); });
+    fuenteSlides();
+    P.iniciar({
+      inicial: "diseno",
+      versiones: ["1.4", "1.5", "1.8", "1.9", "1.10"],
+      alMostrar: (t) => {
+        if (t === "iconos") cargarIconos();
+        if (t === "slides") cargarSlides();
+        if (t === "simbolos") pintarSimbolos();
+        if (t === "cuenta") $("ctaAdmin").classList.toggle("oculto", !SFC.licencia().admin);
+      },
+      alCambiar: () => { colorSimbolo = null; pintarPaleta(); pintarSemaforos(); },
+      alCambiarCuenta: () => { olvidarBibliotecas(); fuenteSlides(); },
+      alAccion: (id) => (id.startsWith("alin_") && $("chkPrimera").checked ? id.replace("alin_", "prim_") : id),
+    });
   });
 })();

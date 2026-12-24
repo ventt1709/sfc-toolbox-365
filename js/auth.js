@@ -53,7 +53,7 @@
   };
 
   SFC.logout = function () {
-    ["sesion", "licencia", "coloresEmpresa"].forEach((k) => localStorage.removeItem("sfc." + k));
+    ["sesion", "licencia", "coloresEmpresa", "rubro"].forEach((k) => localStorage.removeItem("sfc." + k));
   };
 
   /** Token vigente (lo renueva si venció). null si no hay sesión. */
@@ -95,10 +95,20 @@
       admin: !!(mejor && mejor.admin),
     });
     SFC.guardar("coloresEmpresa", (emp && emp.colores) || "");
+    try { SFC.guardar("rubro", (await pedir("/rest/v1/rpc/mi_rubro", { token: tk, json: {} })) || "todos"); } catch (e) { console.warn("rubro", e); }
     return SFC.licenciaActiva();
   }
   SFC.revisarLicencia = async function () {
     try { return await revisarLicencia(); } catch (e) { console.warn(e); return SFC.licenciaActiva(); }
+  };
+
+  /** Rubro de los íconos: el que eligió el usuario o el de su empresa. "todos" = sin rubro. */
+  SFC.rubro = () => SFC.leer("rubro", null) || "todos";
+  SFC.elegirRubro = async function (codigo) {
+    SFC.guardar("rubro", codigo);
+    const tk = await SFC.token();
+    if (!tk) throw new Error("sin conexión");
+    await pedir("/rest/v1/rpc/elegir_rubro", { token: tk, json: { p_rubro: codigo } });
   };
 
   SFC.licencia = () => SFC.leer("licencia", {});
@@ -124,12 +134,14 @@
       await pedir("/rest/v1/sesiones?on_conflict=user_id,equipo", {
         token: tk,
         headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-        json: { user_id: s.userId, equipo: idEquipo(), nombre_equipo: "Office Add-in", version: "365-" + SFC.VERSION, ultima: new Date().toISOString() },
+        json: { user_id: s.userId, equipo: idEquipo(), nombre_equipo: SFC.APP + (SFC.esMac() ? " en Mac" : " 365"), version: "365-" + SFC.VERSION, ultima: new Date().toISOString() },
       });
     } catch (e) { /* tabla sesiones no creada o sin internet: no es importante */ }
   };
 
-  // ---------------------------------------------------------------- biblioteca de empresa (Storage)
+  // ---------------------------------------------------------------- biblioteca de empresa y común (Storage)
+  /** Carpeta con los íconos y slides propios de SFC Toolbox: la lee cualquier cuenta con suscripción activa. */
+  SFC.COMUN = "_comun";
   /** Lista carpetas y archivos bajo EMPRESA/<ruta>. */
   SFC.bibListar = async function (ruta) {
     const tk = await SFC.token(), emp = SFC.licencia().empresa;

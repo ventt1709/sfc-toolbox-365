@@ -40,6 +40,16 @@
     sello_PRELIMINAR: () => SFC.sello("PRELIMINAR"),
     sello_CONFIDENCIAL: () => SFC.sello("CONFIDENCIAL"),
     sello_quitar: () => SFC.sello("quitar"),
+    cuadro: () => SFC.cuadro(false),
+    cuadror: () => SFC.cuadro(true),
+    header1: () => SFC.headers(1),
+    header2: () => SFC.headers(2),
+    header3: () => SFC.headers(3),
+    chevron3: () => SFC.chevrones(3),
+    chevron4: () => SFC.chevrones(4),
+    chevron5: () => SFC.chevrones(5),
+    lista: () => SFC.lista(),
+    nota: () => SFC.notaAlPie(),
     comment: () => SFC.commentBox(),
     callout: () => SFC.callout(),
     numero: () => SFC.numero(),
@@ -53,9 +63,5 @@
     tabla_qfila: () => SFC.tablaQuitarUltima("fila"),
     tabla_qcol: () => SFC.tablaQuitarUltima("columna"),
     tabla_total: () => SFC.tablaTotales(),
-  };
-  SFC.accion = function (id) {
-    const f = SFC.ACCIONES[id];
-    return f ? f() : Promise.resolve(false);
   };
 })();
