@@ -221,6 +221,8 @@
       if (!tr.isNullObject && tr.length > 0) { tr.font.color = col; await ctx.sync(); return; }
     }
     const formas = await expandirGrupos(ctx, await SFC.seleccion(ctx, 1, "Selecciona una o más formas, una tabla o texto."));
+    // La única forma de ocultar un borde es su transparencia, y PowerPoint de Windows la aplica al revés
+    if (destino === "linea" && ninguno && formas.every((f) => f.type === "Table")) throw new Aviso("Para quitar los bordes de una tabla usa Diseño de tabla > Bordes > Sin borde.");
     const fallidas = await cadaForma(ctx, formas, (f) => {
       if (f.type === "Table") return colorTabla(f, destino, col);
       if (destino === "relleno") {
@@ -237,8 +239,6 @@
   // En tablas Office.js no informa qué celdas están marcadas: el color se aplica a toda la tabla.
   function colorTabla(f, destino, col) {
     SFC.exigir("1.9", "Colorear tablas");
-    // La única forma de ocultar un borde es su transparencia, y PowerPoint de Windows la aplica al revés
-    if (destino === "linea" && !col) throw new Aviso("Para quitar los bordes de una tabla usa Diseño de tabla > Bordes > Sin borde.");
     const t = f.getTable();
     t.load("rowCount,columnCount");
     return t.context.sync().then(() => {
@@ -249,7 +249,7 @@
           else if (destino === "texto") cel.font.color = col;
           else for (const lado of ["top", "bottom", "left", "right"]) {
             const b = cel.borders[lado];
-            b.color = col; b.weight = 0.75;
+            if (col) { b.color = col; b.weight = 0.75; }
           }
         }
     });
