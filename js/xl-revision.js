@@ -136,7 +136,7 @@
     const a1 = R("A1"); a1.values = [[MARCA]]; a1.format.font.color = "#FFFFFF"; a1.format.font.size = 1;
     R("B2").values = [[F.comoTexto("Revisión del modelo: " + wb.name)]];
     Object.assign(R("B2").format.font, { size: 16, bold: true, color });
-    R("B3").values = [["Generada el " + new Date().toLocaleString("es-CL", { dateStyle: "medium", timeStyle: "short" }) + ". Vuelve a correrla después de corregir: reemplaza este informe."]];
+    R("B3").values = [["Generada el " + new Date().toLocaleString("es-CL", { dateStyle: "medium", timeStyle: "short", hour12: false }) + ". Vuelve a correrla después de corregir: reemplaza este informe."]];
     R("B3").format.font.color = C.gris;
     const cab = (d, v) => { const r = R(d); r.values = [v]; r.format.fill.color = color; r.format.font.color = letraSobre(color); r.format.font.bold = true; };
     cab("B5:E5", ["Qué se revisó", "Cantidad", "Estado", "Por qué importa"]);
@@ -282,6 +282,8 @@
     if (g.legend.visible) await intentar(ctx, () => { g.legend.position = "Bottom"; });
     if (/pie|doughnut|treemap|sunburst|funnel|regionmap/i.test(g.chartType)) return;
     await intentar(ctx, () => { g.axes.categoryAxis.format.line.color = C.linea; });
+    // Etiquetas abajo del todo: junto al eje quedan tapadas por las barras negativas
+    if (!/scatter|bubble|radar/i.test(g.chartType)) await intentar(ctx, () => { g.axes.categoryAxis.tickLabelPosition = "Low"; });
     await intentar(ctx, () => { g.axes.valueAxis.format.line.color = C.linea; g.axes.valueAxis.majorGridlines.format.line.color = C.suave; g.axes.valueAxis.minorGridlines.visible = false; });
   }
   X.formatoGraficos = () => SFC.run(async (ctx) => {
@@ -349,8 +351,8 @@
     const et = ch.series.items.find((s) => s.chartType === "Line") || ch.series.items[7];
     et.format.line.lineStyle = "None"; et.markerStyle = "None"; et.hasDataLabels = true;
     await ctx.sync();
-    et.dataLabels.position = "Top";
-    await ctx.sync();
+    // Excel de Windows rechaza la posición para todas las etiquetas a la vez: se pone punto por punto
+    await intentar(ctx, () => { for (let i = 0; i < n; i++) et.points.getItemAt(i).dataLabel.position = "Top"; });
     const textos = ws.getRange(`N${a}:N${z}`).load("text");
     await ctx.sync();
     let vivas = true;
