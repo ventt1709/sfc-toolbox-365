@@ -1,4 +1,4 @@
-/* SFC Toolbox 365 - partes del panel lateral que comparten PowerPoint y Excel: avisos, pestañas, inicio de sesión, cuenta y paleta. */
+/* SFC Desk 365 - partes del panel lateral que comparten PowerPoint y Excel: avisos, pestañas, inicio de sesión, cuenta y paleta. */
 (function () {
   "use strict";
   const SFC = window.SFC;
@@ -9,7 +9,7 @@
     if (texto != null) e.textContent = texto;
     return e;
   };
-  /** Como el, pero con HTML propio (SVG que dibuja el toolbox, nunca texto que venga de otra persona). */
+  /** Como el, pero con HTML propio (SVG que dibuja SFC Desk, nunca texto que venga de otra persona). */
   const elHtml = (tag, attrs, html) => { const e = el(tag, attrs); e.innerHTML = html; return e; };
   const P = (SFC.Panel = { $, el, elHtml, tabActual: null });
   let op = {};
@@ -45,7 +45,7 @@
   const HTML_LOGIN = `
     <div class="card">
       <h3>Inicia sesión</h3>
-      <p class="nota">Usa tu cuenta de SFC Toolbox.</p>
+      <p class="nota">Usa tu cuenta de SFC Desk.</p>
       <label>Correo<input id="logEmail" type="email" autocomplete="username" autocapitalize="off" /></label>
       <label>Contraseña<input id="logClave" type="password" autocomplete="current-password" /></label>
       <button class="prim" id="logEntrar">Entrar</button>
@@ -81,7 +81,7 @@
     $("ctaPrincipal").value = SFC.colorPrincipal();
     const v = $("ctaVersion"), d = (Office.context.diagnostics) || {};
     v.textContent = "";
-    [`SFC Toolbox 365 v${SFC.VERSION}`, `${SFC.APP} ${d.version || ""} (${d.platform || "?"})`,
+    [`SFC Desk 365 v${SFC.VERSION}`, `${SFC.APP} ${d.version || ""} (${d.platform || "?"})`,
       "Funciones: " + op.versiones.map((x) => x + (SFC.has(x) ? " ✓" : " ✗")).join(" · ")].forEach((t) => v.appendChild(el("div", null, t)));
   }
 

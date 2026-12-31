@@ -1,4 +1,4 @@
-/* SFC Toolbox 365 - revisión de modelos, precedentes, gráficos e imágenes de Excel. */
+/* SFC Desk 365 - revisión de modelos, precedentes, gráficos e imágenes de Excel. */
 (function () {
   "use strict";
   const SFC = window.SFC, F = SFC.F, X = SFC.X, Aviso = SFC.Aviso, n0 = X.n0, C = X.C;

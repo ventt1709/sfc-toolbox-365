@@ -1,4 +1,4 @@
-/* SFC Toolbox 365 - herramientas de PowerPoint, compartidas por el panel y los botones de la cinta (Office.js). */
+/* SFC Desk 365 - herramientas de PowerPoint, compartidas por el panel y los botones de la cinta (Office.js). */
 (function () {
   "use strict";
   const SFC = window.SFC, Aviso = SFC.Aviso;

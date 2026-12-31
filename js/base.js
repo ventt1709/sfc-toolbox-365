@@ -1,8 +1,8 @@
-/* SFC Toolbox 365 - base común de PowerPoint y Excel: avisos, licencia, paleta y archivos. No toca el documento. */
+/* SFC Desk 365 - base común de PowerPoint y Excel: avisos, licencia, paleta y archivos. No toca el documento. */
 (function () {
   "use strict";
   const SFC = (window.SFC = window.SFC || {});
-  SFC.VERSION = "0.3.0";
+  SFC.VERSION = "0.3.1";
 
   // ---------------------------------------------------------------- utilidades
   class Aviso extends Error {}
@@ -42,7 +42,7 @@
   /** Ejecuta una acción sobre el documento con manejo de errores y licencia. SFC.motor lo define cada app. */
   SFC.run = async function (fn, opciones) {
     if (!SFC.licenciaActiva()) {
-      SFC.mensaje("Inicia sesión en el panel SFC Toolbox para usar esta función.", "error");
+      SFC.mensaje("Inicia sesión en el panel SFC Desk para usar esta función.", "error");
       return false;
     }
     try {
@@ -81,9 +81,9 @@
   SFC.esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 
   // ---------------------------------------------------------------- paleta
-  /** Paleta de fábrica, propia de SFC Toolbox. Si la empresa de la licencia tiene la suya, esa llega con la licencia. */
+  /** Paleta de fábrica, propia de SFC Desk. Si la empresa de la licencia tiene la suya, esa llega con la licencia. */
   SFC.PALETA_BASE = [
-    "# Colores del SFC Toolbox",
+    "# Colores de SFC Desk",
     "[Paleta]",
     "Col1 = D92D3A, A31D28, 000000, FFFFFF, none",
     "Col2 = E4E9EE, BFC8D2, 8C98A6, 5B6775, 2E3744",

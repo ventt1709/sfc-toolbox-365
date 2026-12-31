@@ -1,4 +1,4 @@
-/* SFC Toolbox 365 - panel lateral de Excel. Lo común con PowerPoint está en panel.js. */
+/* SFC Desk 365 - panel lateral de Excel. Lo común con PowerPoint está en panel.js. */
 (function () {
   "use strict";
   const SFC = window.SFC, X = SFC.X, P = SFC.Panel, { $, el } = P;

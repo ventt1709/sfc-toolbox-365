@@ -4,7 +4,7 @@
 import os, sys
 from xml.sax.saxutils import escape
 BASE = sys.argv[1].rstrip("/"); CARPETA = sys.argv[2] if len(sys.argv) > 2 else "."
-VERSION = "0.3.0.0"
+VERSION = "0.3.1.0"
 PAGINA = "taskpane.html"
 imgs, urls, short, long_ = {}, {}, {}, {}
 def img(k):
@@ -30,9 +30,9 @@ def grupo(id_, label, icono, controles):
 A = [("izq","Izquierda"),("centro","Centro"),("der","Derecha"),("arriba","Arriba"),("medio","Medio"),("abajo","Abajo")]
 grupos = [
  grupo("Panel", "Panel", "panel", [
-   boton("Panel", "Panel", "Abre el panel del SFC Toolbox (colores, alinear, elementos, tablas).", "panel", accion_pane(None)),
-   boton("Iconos", "Íconos", "Íconos de SFC Toolbox por rubro y los de tu empresa.", "iconos", accion_pane("iconos")),
-   boton("Slides", "Slides", "Slides de SFC Toolbox y de tu empresa.", "slides", accion_pane("slides")),
+   boton("Panel", "Panel", "Abre el panel de SFC Desk (colores, alinear, elementos, tablas).", "panel", accion_pane(None)),
+   boton("Iconos", "Íconos", "Íconos de SFC Desk por rubro y los de tu empresa.", "iconos", accion_pane("iconos")),
+   boton("Slides", "Slides", "Slides de SFC Desk y de tu empresa.", "slides", accion_pane("slides")),
  ]),
  grupo("Alinear", "Alinear", "alin_izq",
    [boton("alin_"+a, l, f"Alinear: {l.lower()}. Con una sola forma, respecto de la slide.", "alin_"+a, accion_fn("alin_"+a)) for a, l in A] + [
@@ -112,7 +112,7 @@ def escribir(salida, id_app, host, conjunto, minimo, pagina, comandos, descripci
     urls["U.Ayuda"] = f"{BASE}/ayuda.html"
     urls["U.Pane.base"] = f"{BASE}/{pagina}"
     short["L.Tab"] = "SFC 365"
-    short["L.GSTitle"] = "SFC Toolbox 365 está listo"
+    short["L.GSTitle"] = "SFC Desk 365 está listo"
     long_["T.GSDesc"] = inicio
     xml = f'''<?xml version="1.0" encoding="UTF-8"?>
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
@@ -120,7 +120,7 @@ def escribir(salida, id_app, host, conjunto, minimo, pagina, comandos, descripci
   <Version>{VERSION}</Version>
   <ProviderName>SFC</ProviderName>
   <DefaultLocale>es-ES</DefaultLocale>
-  <DisplayName DefaultValue="SFC Toolbox 365"/>
+  <DisplayName DefaultValue="SFC Desk 365"/>
   <Description DefaultValue="{descripcion}"/>
   <IconUrl DefaultValue="{BASE}/assets/logo-32.png"/>
   <HighResolutionIconUrl DefaultValue="{BASE}/assets/logo-64.png"/>
@@ -189,7 +189,7 @@ PAGINA = "excel.html"
 def b(id_, label, tip, icono, acc=None): return boton(id_, label, tip, icono, accion_fn(acc or "x_" + id_))
 grupos = [
  grupo("Panel", "Panel", "panel", [
-   boton("Panel", "Panel", "Abre el panel del SFC Toolbox (colores, números, estilos, fórmulas, hojas y revisión).", "panel", accion_pane(None)),
+   boton("Panel", "Panel", "Abre el panel de SFC Desk (colores, números, estilos, fórmulas, hojas y revisión).", "panel", accion_pane(None)),
    boton("PHojas", "Hojas", "Ir a una hoja, renombrarla, moverla, ocultarla o cambiar su color.", "xl_hojas", accion_pane("hojas")),
  ]),
  grupo("Formato", "Formato", "xl_estilos", [
