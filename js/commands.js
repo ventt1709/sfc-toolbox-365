@@ -1,4 +1,4 @@
-/* SFC Toolbox 365 - botones de la cinta (ExecuteFunction). Cada id de función es "sfc_<accion>". */
+/* SFC Desk 365 - botones de la cinta (ExecuteFunction). Cada id de función es "sfc_<accion>". */
 (function () {
   "use strict";
   const SFC = window.SFC;

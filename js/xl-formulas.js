@@ -1,4 +1,4 @@
-/* SFC Toolbox 365 - lectura de fórmulas, formatos y números de Excel como texto. Sin Office: se prueba con node (herramientas/pruebas.js). */
+/* SFC Desk 365 - lectura de fórmulas, formatos y números de Excel como texto. Sin Office: se prueba con node (herramientas/pruebas.js). */
 (function (raiz) {
   "use strict";
   const F = {};

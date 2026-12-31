@@ -1,4 +1,4 @@
-/* SFC Toolbox 365 - herramientas de Excel: formato, números, fórmulas, textos y hojas. La revisión y los gráficos están en xl-revision.js. */
+/* SFC Desk 365 - herramientas de Excel: formato, números, fórmulas, textos y hojas. La revisión y los gráficos están en xl-revision.js. */
 (function () {
   "use strict";
   const SFC = window.SFC, F = SFC.F, Aviso = SFC.Aviso;
@@ -440,7 +440,7 @@
   const RESUMEN = "Type a short summary of what your model does here. This sheet updates (SFC 365 > Index) to reflect the sheet structure. It is a good idea to write a description of each sheet and classify it by type.";
   const contar = (ctx, r) => ctx.workbook.functions.countA(r).load("value");
 
-  /** Encabezado de la hoja: título, nombre de la hoja y fecha. Usa los mismos nombres que las otras versiones del toolbox. */
+  /** Encabezado de la hoja: título, nombre de la hoja y fecha. Usa los mismos nombres que las otras versiones de SFC Desk. */
   X.encabezado = () => SFC.run(async (ctx) => {
     const ws = ctx.workbook.worksheets.getActiveWorksheet(), color = P();
     ws.load("name");
@@ -488,7 +488,7 @@
   });
 
   /**
-   * Agrega una hoja en blanco. En Windows, el SFC Toolbox instalado le pone su encabezado a cada hoja nueva, un momento después de crearla:
+   * Agrega una hoja en blanco. En Windows, SFC Desk instalado le pone su encabezado a cada hoja nueva, un momento después de crearla:
    * se espera y se borra, porque esta hoja la arma el complemento.
    */
   X.agregarHoja = async function (ctx, nombre) {
@@ -519,7 +519,7 @@
       const t = idx.getRange("C7").load("values"), r = idx.getRange("C10").load("values"), tab = idx.getRange("C13:E2012").load("values");
       await ctx.sync();
       const nuestra = !m.isNullObject && /\$C\$8$/.test(m.formula);
-      if (!nuestra && !u.isNullObject) throw new Aviso("Este libro ya tiene una hoja llamada Index que no creó el toolbox. Cámbiale el nombre y vuelve a intentarlo.");
+      if (!nuestra && !u.isNullObject) throw new Aviso("Este libro ya tiene una hoja llamada Index que no creó SFC Desk. Cámbiale el nombre y vuelve a intentarlo.");
       titulo = t.values[0][0] || titulo; resumen = r.values[0][0] || resumen;
       for (const f of tab.values) { if (f[0] === "") break; info["h" + f[0]] = [f[1], f[2]]; }
       const todo = idx.getRange();
@@ -571,7 +571,7 @@
     ponerBorde(R(`B2:F${ult + 1}`).format, LADOS.slice(0, 4), "Thin", X.C.gris);
     [ult + 1, ult + 2].forEach((f) => (R(f + ":" + f).format.rowHeight = 6));
 
-    // Nombres que también usan las otras versiones del toolbox
+    // Nombres que también usan las otras versiones de SFC Desk
     const nom = [[idx.names, "TbxLastChanged", "C8"], [wb.names, "TbxTitle", "C7"], [wb.names, "TbxIndexTable", `C${F0}:E${ult}`]];
     const viejos = nom.map(([c, n]) => c.getItemOrNullObject(n));
     await ctx.sync();

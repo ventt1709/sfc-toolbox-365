@@ -1,4 +1,4 @@
-/* SFC Toolbox 365 - inicio de sesión, licencia, paleta de empresa y biblioteca (Supabase).
+/* SFC Desk 365 - inicio de sesión, licencia, paleta de empresa y biblioteca (Supabase).
    Misma base de datos que el complemento Unlocked: tablas licencias, empresas y sesiones, bucket "biblioteca". */
 (function () {
   "use strict";
@@ -140,7 +140,7 @@
   };
 
   // ---------------------------------------------------------------- biblioteca de empresa y común (Storage)
-  /** Carpeta con los íconos y slides propios de SFC Toolbox: la lee cualquier cuenta con suscripción activa. */
+  /** Carpeta con los íconos y slides propios de SFC Desk: la lee cualquier cuenta con suscripción activa. */
   SFC.COMUN = "_comun";
   /** Lista carpetas y archivos bajo EMPRESA/<ruta>. */
   SFC.bibListar = async function (ruta) {

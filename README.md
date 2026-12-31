@@ -1,11 +1,11 @@
-# SFC Toolbox 365
+# SFC Desk 365
 
-Complementos web de Office para PowerPoint y Excel, en Windows, Mac y la web, con las herramientas del SFC Toolbox.
+Complementos web de Office para PowerPoint y Excel, en Windows, Mac y la web, con las herramientas de SFC Desk.
 
 - Sitio: https://ventt1709.github.io/sfc-toolbox-365/
 - PowerPoint: [manifest.xml](manifest.xml). Excel: [manifest-excel.xml](manifest-excel.xml). Son dos porque cada aplicación exige sus propias funciones de Office.
 - Instalar en un Mac: [mac.html](https://ventt1709.github.io/sfc-toolbox-365/mac.html).
-- Requiere una cuenta del SFC Toolbox. La paleta, los íconos y las slides de cada empresa se descargan de su biblioteca privada después de iniciar sesión; este repositorio no contiene material de ninguna empresa.
+- Requiere una cuenta de SFC Desk. La paleta, los íconos y las slides de cada empresa se descargan de su biblioteca privada después de iniciar sesión; este repositorio no contiene material de ninguna empresa.
 - La clave de Supabase incluida es la pública (publishable); el acceso a los datos está protegido por reglas de seguridad (RLS).
 
 ## Código
